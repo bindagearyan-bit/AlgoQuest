@@ -14,7 +14,7 @@ import { PixelInput } from '@/components/ui/PixelInput';
 import { Shield, Compass, Flame } from 'lucide-react';
 
 const loginSchema = z.object({
-  email: z.string().email('Please enter a valid email address'),
+  email: z.string().min(3, 'Please enter your email or username'),
   password: z.string().min(1, 'Password is required'),
 });
 
@@ -85,9 +85,9 @@ export default function LoginPage() {
 
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
               <PixelInput
-                label="Email"
-                type="email"
-                placeholder="hero@algoquest.dev"
+                label="Email or Username"
+                type="text"
+                placeholder="hero@algoquest.dev or username"
                 {...register('email')}
                 error={errors.email?.message}
               />

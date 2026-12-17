@@ -168,6 +168,8 @@ if (!isStateLoaded || !memoryUsers.has(DEFAULT_USER.id)) {
 
 export class AuthService {
   async signup(data: { email: string; username: string; password: string; selectedLevel?: 'BEGINNER' | 'INTERMEDIATE' | 'ADVANCED' }) {
+    const normalizedEmail = data.email.trim().toLowerCase();
+    const normalizedUsername = data.username.trim();
     let existing: any = null;
     let isDbAvailable = true;
     let user: any = null;
@@ -176,14 +178,17 @@ export class AuthService {
     try {
       existing = await prisma.user.findFirst({
         where: {
-          OR: [{ email: data.email }, { username: data.username }],
+          OR: [
+            { email: { equals: normalizedEmail, mode: 'insensitive' } },
+            { username: { equals: normalizedUsername, mode: 'insensitive' } },
+          ],
         },
       });
     } catch (e) {
       isDbAvailable = false;
       // Database offline -> fallback to in-memory store
       for (const u of memoryUsers.values()) {
-        if (u.email === data.email || u.username === data.username) {
+        if (u.email?.toLowerCase() === normalizedEmail || u.username?.toLowerCase() === normalizedUsername.toLowerCase()) {
           existing = u;
           break;
         }
@@ -191,7 +196,7 @@ export class AuthService {
     }
 
     if (existing) {
-      if (existing.email === data.email) {
+      if (existing.email?.toLowerCase() === normalizedEmail) {
         const err: any = new Error('An adventurer with this email already exists');
         err.statusCode = 409;
         throw err;
@@ -208,8 +213,8 @@ export class AuthService {
         try {
           user = await prisma.user.create({
             data: {
-              email: data.email,
-              username: data.username,
+              email: normalizedEmail,
+              username: normalizedUsername,
               passwordHash,
               selectedLevel,
               xp: 0,
@@ -246,8 +251,8 @@ export class AuthService {
         const id = `user_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
         user = {
           id,
-          email: data.email,
-          username: data.username,
+          email: normalizedEmail,
+          username: normalizedUsername,
           passwordHash,
           avatar: 'default_avatar.png',
           selectedLevel,
@@ -305,17 +310,22 @@ export class AuthService {
   }
 
   async login(data: { email: string; password: string; selectedLevel?: 'BEGINNER' | 'INTERMEDIATE' | 'ADVANCED' }) {
+    const identifier = data.email.trim();
+    const identifierLower = identifier.toLowerCase();
     let user: any = null;
 
     try {
       user = await prisma.user.findFirst({
         where: {
-          OR: [{ email: data.email }, { username: data.email }],
+          OR: [
+            { email: { equals: identifierLower, mode: 'insensitive' } },
+            { username: { equals: identifier, mode: 'insensitive' } },
+          ],
         },
       });
     } catch {
       for (const u of memoryUsers.values()) {
-        if (u.email === data.email || u.username === data.email) {
+        if (u.email?.toLowerCase() === identifierLower || u.username?.toLowerCase() === identifierLower) {
           user = u;
           break;
         }
@@ -325,7 +335,7 @@ export class AuthService {
     if (!user) {
       // Check in memory users
       for (const u of memoryUsers.values()) {
-        if (u.email === data.email || u.username === data.email) {
+        if (u.email?.toLowerCase() === identifierLower || u.username?.toLowerCase() === identifierLower) {
           user = u;
           break;
         }
