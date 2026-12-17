@@ -116,7 +116,7 @@ export class BadgeService {
       sublevelTitle: sub.title,
       certificateCode: `AQ-CERT-${sub.id}-${Date.now().toString(36).toUpperCase()}`,
       issuedAt: new Date().toISOString(),
-      shareUrl: `https://algoquest.dev/verify/badge/${sub.id}`,
+      shareUrl: `https://algoquest-dsa.vercel.app/profile?badge=${sub.id}`,
     };
   }
 }

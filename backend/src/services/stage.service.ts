@@ -67,6 +67,13 @@ function getStageTypeForSublevelAndStage(sublevelType: SublevelType, stageNumber
 }
 
 export class StageService {
+  private async safeDb<T = any>(op: () => Promise<T>): Promise<T> {
+    return Promise.race([
+      op(),
+      new Promise<never>((_, reject) => setTimeout(() => reject(new Error('Prisma Timeout')), 1500)),
+    ]);
+  }
+
   async completeStage(userId: string, sublevelId: number, stageNumber: number) {
     const sublevelDef = getSublevelById(sublevelId);
     const sublevelType: SublevelType = (sublevelDef?.sublevelType as SublevelType) || 'CODE_BASED';
@@ -79,15 +86,17 @@ export class StageService {
 
     let isDbAvailable = true;
     try {
-      stage = await prisma.stage.findUnique({
-        where: {
-          sublevelId_stageNumber: {
-            sublevelId,
-            stageNumber,
+      stage = await this.safeDb(() =>
+        prisma.stage.findUnique({
+          where: {
+            sublevelId_stageNumber: {
+              sublevelId,
+              stageNumber,
+            },
           },
-        },
-        include: { sublevel: true },
-      });
+          include: { sublevel: true },
+        })
+      );
       if (stage && stage.stageType) {
         xpGained = XP_MAP[stage.stageType] || xpGained;
       }
@@ -127,17 +136,24 @@ export class StageService {
     // 1. Try Prisma Database Update (only if DB connection did not fail)
     if (isDbAvailable) {
       try {
-        let progress = await prisma.userProgress.findUnique({
-          where: { userId_sublevelId: { userId, sublevelId } },
-        });
+        let progress = await this.safeDb(() =>
+          prisma.userProgress.findUnique({
+            where: { userId_sublevelId: { userId, sublevelId } },
+          })
+        );
 
       if (!progress) {
-        progress = await prisma.userProgress.create({
-          data: { userId, sublevelId, currentStage: 1, isCompleted: false },
-        });
+        progress = await this.safeDb(() =>
+          prisma.userProgress.create({
+            data: { userId, sublevelId, currentStage: 1, isCompleted: false },
+          })
+        );
       }
 
-      const user = await prisma.user.findUnique({ where: { id: userId } });
+      const isAlreadyCompletedStage = progress.isCompleted || stageNumber < progress.currentStage;
+      const effectiveXpToAdd = isAlreadyCompletedStage ? 0 : totalXpToAdd;
+
+      const user = await this.safeDb(() => prisma.user.findUnique({ where: { id: userId } }));
       if (user) {
         const userTier = (user.selectedLevel || 'BEGINNER') as 'BEGINNER' | 'INTERMEDIATE' | 'ADVANCED';
         const allTierSublevels = getAllSublevels().filter((s) => s.tier === userTier);
@@ -226,7 +242,7 @@ export class StageService {
         const updatedUser = await prisma.user.update({
           where: { id: userId },
           data: {
-            xp: { increment: totalXpToAdd },
+            xp: effectiveXpToAdd > 0 ? { increment: effectiveXpToAdd } : undefined,
             streakCount: Math.max(1, user.streakCount),
           },
         });

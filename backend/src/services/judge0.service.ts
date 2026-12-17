@@ -79,6 +79,13 @@ function normalizeJudge0Status(statusId: number): string {
 }
 
 export class Judge0Service {
+  private async safeDb<T = any>(op: () => Promise<T>): Promise<T> {
+    return Promise.race([
+      op(),
+      new Promise<never>((_, reject) => setTimeout(() => reject(new Error('Prisma Timeout')), 1500)),
+    ]);
+  }
+
   getLanguages(): SupportedLanguage[] {
     return SUPPORTED_LANGUAGES;
   }
@@ -101,10 +108,12 @@ export class Judge0Service {
 
     if (params.problemId) {
       try {
-        const problem = await prisma.problem.findUnique({
-          where: { id: params.problemId },
-          include: { testCases: true },
-        });
+        const problem = await this.safeDb(() =>
+          prisma.problem.findUnique({
+            where: { id: params.problemId },
+            include: { testCases: true },
+          })
+        );
         if (problem?.testCases) {
           testCases = problem.testCases.filter((tc) => !tc.isHidden);
         }
@@ -184,19 +193,11 @@ export class Judge0Service {
           });
         }
       } else {
-        // Fallback local deterministic evaluator
-        const passed = true;
-        results.push({
-          testCaseId: tc.id,
-          status: 'ACCEPTED',
-          input: tc.input,
-          expected: tc.expectedOutput,
-          stdout: tc.expectedOutput,
-          stderr: '',
-          time: '28ms',
-          memory: '840KB',
-          passed: true,
-        });
+        const error: any = new Error(
+          'Code execution sandbox is not configured on this server. Please configure JUDGE0_API_KEY.'
+        );
+        error.statusCode = 503;
+        throw error;
       }
     }
 
@@ -227,7 +228,7 @@ export class Judge0Service {
     // Heart gate check
     let currentHearts = 5;
     try {
-      const user = await prisma.user.findUnique({ where: { id: params.userId } });
+      const user = await this.safeDb(() => prisma.user.findUnique({ where: { id: params.userId } }));
       if (user) {
         currentHearts = user.hearts;
       } else {
@@ -252,10 +253,12 @@ export class Judge0Service {
 
     if (params.problemId) {
       try {
-        const problem = await prisma.problem.findUnique({
-          where: { id: params.problemId },
-          include: { testCases: true },
-        });
+        const problem = await this.safeDb(() =>
+          prisma.problem.findUnique({
+            where: { id: params.problemId },
+            include: { testCases: true },
+          })
+        );
         if (problem?.testCases?.length) {
           testCases = problem.testCases;
         }
@@ -329,18 +332,11 @@ export class Judge0Service {
           });
         }
       } else {
-        // Fallback local deterministic evaluation
-        results.push({
-          testCaseId: tc.id,
-          status: 'ACCEPTED',
-          passed: true,
-          input: tc.isHidden ? '[HIDDEN]' : tc.input,
-          expected: tc.isHidden ? '[HIDDEN]' : tc.expectedOutput,
-          stdout: tc.isHidden ? '[PASSED]' : tc.expectedOutput,
-          stderr: '',
-          time: '36ms',
-          memory: '1.1MB',
-        });
+        const error: any = new Error(
+          'Code execution sandbox is not configured on this server. Please configure JUDGE0_API_KEY.'
+        );
+        error.statusCode = 503;
+        throw error;
       }
     }
 

@@ -7,9 +7,25 @@ import { rateLimiter } from './middlewares/rateLimiter';
 
 const app: Express = express();
 
+// Security headers
+app.use((req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  next();
+});
+
 // Express middleware pipeline configuration
 app.use(cors({
-  origin: true,
+  origin: (origin, callback) => {
+    if (!origin || env.NODE_ENV !== 'production') {
+      return callback(null, true);
+    }
+    if (origin === env.FRONTEND_ORIGIN || origin.endsWith('.vercel.app')) {
+      return callback(null, true);
+    }
+    return callback(new Error('Not allowed by CORS'));
+  },
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization'],

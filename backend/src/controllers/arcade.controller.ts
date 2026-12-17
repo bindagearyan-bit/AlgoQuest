@@ -31,7 +31,10 @@ export class ArcadeController {
   // POST /api/v1/arcade/escape-room/submit
   async submitEscapeRun(req: Request, res: Response) {
     try {
-      const userId = req.user?.userId || req.body.userId || 'user_default_aryan';
+      const userId = req.user?.userId;
+      if (!userId) {
+        return sendError(res, 'Authentication required.', 401);
+      }
       const { timeElapsed, livesRemaining, roomsCleared, isPractice, dateString } = req.body;
 
       if (typeof timeElapsed !== 'number' || typeof livesRemaining !== 'number' || typeof roomsCleared !== 'number') {
@@ -70,7 +73,10 @@ export class ArcadeController {
   // GET /api/v1/arcade/escape-room/streak
   async getUserStreakInfo(req: Request, res: Response) {
     try {
-      const userId = req.user?.userId || (req.query.userId as string) || 'user_default_aryan';
+      const userId = req.user?.userId;
+      if (!userId) {
+        return sendError(res, 'Authentication required.', 401);
+      }
       const streakInfo = await arcadeService.getUserStreakInfo(userId);
       return sendSuccess(res, streakInfo);
     } catch (error: any) {
@@ -81,7 +87,10 @@ export class ArcadeController {
   // GET /api/v1/arcade/escape-room/calendar
   async getUserCalendar(req: Request, res: Response) {
     try {
-      const userId = req.user?.userId || (req.query.userId as string) || 'user_default_aryan';
+      const userId = req.user?.userId;
+      if (!userId) {
+        return sendError(res, 'Authentication required.', 401);
+      }
       const now = new Date();
       const year = req.query.year ? parseInt(req.query.year as string, 10) : now.getUTCFullYear();
       const month = req.query.month ? parseInt(req.query.month as string, 10) : now.getUTCMonth() + 1;

@@ -48,19 +48,26 @@ export class UserService {
   }
 
   async updateProfile(userId: string, data: { username?: string; avatar?: string; selectedLevel?: 'BEGINNER' | 'INTERMEDIATE' | 'ADVANCED' }) {
-    try {
-      if (data.username) {
-        const existing = await prisma.user.findFirst({
+    if (data.username) {
+      let existing: any = null;
+      try {
+        existing = await prisma.user.findFirst({
           where: {
             username: data.username,
             NOT: { id: userId },
           },
         });
-        if (existing) {
-          throw new Error('Username already taken');
-        }
+      } catch {
+        // Ignore DB lookup error in offline mode
       }
+      if (existing) {
+        const err: any = new Error('Username already taken');
+        err.statusCode = 409;
+        throw err;
+      }
+    }
 
+    try {
       const updated = await prisma.user.update({
         where: { id: userId },
         data,

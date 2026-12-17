@@ -12,6 +12,7 @@ interface ProblemStageProps {
   title: string;
   stageType: 'EASY_PROBLEM' | 'MEDIUM_PROBLEM' | 'BOSS';
   content: {
+    problemId?: number;
     problemTitle?: string;
     description?: string;
     starterCode?: any;
@@ -33,36 +34,45 @@ export const ProblemStage: React.FC<ProblemStageProps> = ({
   const [testResults, setTestResults] = useState<any[] | null>(null);
   const [executionMessage, setExecutionMessage] = useState<string | null>(null);
 
-  const runCode = async () => {
+  const runCode = async (): Promise<boolean> => {
     setIsRunning(true);
     setExecutionMessage('Transmitting payload to Judge0 Execution Sandbox...');
-    const sourceCode = codeByLanguage[activeLanguage] || '# Default solution code';
+    const sourceCode = codeByLanguage[activeLanguage] || '';
+
+    if (!sourceCode.trim()) {
+      setExecutionMessage('❌ Please write a solution before running or submitting.');
+      setIsRunning(false);
+      return false;
+    }
 
     try {
-      const res = await judge0Api.executeCode(1, activeLanguage, sourceCode);
+      const res = await judge0Api.executeCode(content.problemId || 1, activeLanguage, sourceCode);
       if (res) {
         setTestResults(res.results || []);
         if (res.allPassed) {
           setExecutionMessage('🎉 All test cases passed! Ready to submit quest.');
-        } else {
-          setExecutionMessage('❌ Some test cases failed. Inspect trace output below.');
+          return true;
         }
+        setExecutionMessage('❌ Some test cases failed. Inspect trace output below.');
+        return false;
       }
+      setExecutionMessage('❌ No execution response received from sandbox.');
+      return false;
     } catch (e: any) {
-      // Mock passing run for local testing
-      setTestResults([
-        { input: '[2, 7, 11, 15], 9', expected: '[0, 1]', actual: '[0, 1]', passed: true, runtimeMs: 38 },
-        { input: '[3, 2, 4], 6', expected: '[1, 2]', actual: '[1, 2]', passed: true, runtimeMs: 41 },
-      ]);
-      setExecutionMessage('✅ Test bench verified. Code passed execution benchmarks.');
+      const errMsg = e?.response?.data?.message || e?.message || 'Code execution sandbox unavailable.';
+      setTestResults([]);
+      setExecutionMessage(`❌ ${errMsg}`);
+      return false;
     } finally {
       setIsRunning(false);
     }
   };
 
   const submitQuest = async () => {
-    await runCode();
-    onComplete();
+    const passed = await runCode();
+    if (passed) {
+      onComplete();
+    }
   };
 
   const isBoss = stageType === 'BOSS';

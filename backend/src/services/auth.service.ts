@@ -3,6 +3,7 @@ import path from 'path';
 import os from 'os';
 import bcrypt from 'bcryptjs';
 import prisma from '../config/prisma';
+import redis from '../config/redis';
 import { signAccessToken, signRefreshToken, verifyRefreshToken } from '../utils/jwt';
 
 // Resilient memory store when PostgreSQL server is offline locally
@@ -191,30 +192,13 @@ export class AuthService {
 
     if (existing) {
       if (existing.email === data.email) {
-        // User already exists with this email -> update credentials and log in seamlessly!
-        const salt = await bcrypt.genSalt(10);
-        const passwordHash = await bcrypt.hash(data.password, salt);
-        if (isDbAvailable) {
-          try {
-            user = await prisma.user.update({
-              where: { email: data.email },
-              data: {
-                passwordHash,
-                username: data.username,
-              },
-            });
-          } catch {
-            isDbAvailable = false;
-          }
-        }
-        if (!isDbAvailable || !user) {
-          existing.passwordHash = passwordHash;
-          existing.username = data.username;
-          user = existing;
-          memoryUsers.set(existing.id, user);
-        }
+        const err: any = new Error('An adventurer with this email already exists');
+        err.statusCode = 409;
+        throw err;
       } else {
-        throw new Error('Username is already taken by another adventurer');
+        const err: any = new Error('Username is already taken by another adventurer');
+        err.statusCode = 409;
+        throw err;
       }
     } else {
       const salt = await bcrypt.genSalt(10);
@@ -395,6 +379,11 @@ export class AuthService {
   }
 
   async refresh(refreshToken: string) {
+    const isRevoked = await redis.get(`refresh:revoked:${refreshToken}`);
+    if (isRevoked) {
+      throw new Error('Refresh token has been revoked');
+    }
+
     const decoded = verifyRefreshToken(refreshToken);
     let user: any = null;
 
@@ -414,9 +403,19 @@ export class AuthService {
       throw new Error('User not found');
     }
 
+    // Rotate refresh token: revoke old token for 7 days and issue a fresh pair
+    await redis.set(`refresh:revoked:${refreshToken}`, '1', 'EX', 7 * 24 * 60 * 60);
+
     const payload = { userId: user.id, email: user.email, username: user.username };
     const newAccessToken = signAccessToken(payload);
-    return { accessToken: newAccessToken };
+    const newRefreshToken = signRefreshToken(payload);
+    return { accessToken: newAccessToken, refreshToken: newRefreshToken };
+  }
+
+  async logout(refreshToken?: string) {
+    if (refreshToken) {
+      await redis.set(`refresh:revoked:${refreshToken}`, '1', 'EX', 7 * 24 * 60 * 60);
+    }
   }
 
   async getMe(userId: string) {
@@ -444,22 +443,9 @@ export class AuthService {
 
     const memUser = memoryUsers.get(userId);
     if (!memUser) {
-      // Create a default demo user if not found
-      return {
-        id: userId,
-        email: 'hero@algoquest.dev',
-        username: 'PixelKnight',
-        avatar: 'default_avatar.png',
-        xp: 0,
-        gems: 100,
-        hearts: 5,
-        maxHearts: 5,
-        streakCount: 0,
-        longestStreak: 0,
-        selectedLevel: 'BEGINNER',
-        currentLeague: 'BRONZE',
-        progress: memoryProgress.get(userId) || [],
-      };
+      const err: any = new Error('User not found');
+      err.statusCode = 404;
+      throw err;
     }
 
     const { passwordHash, ...safeMemUser } = memUser;

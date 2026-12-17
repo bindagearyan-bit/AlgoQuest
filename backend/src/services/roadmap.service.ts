@@ -101,6 +101,13 @@ function buildAdaptiveStagesList(subDef: SublevelDefinition, currentStage: numbe
 }
 
 export class RoadmapService {
+  private async safeDb<T = any>(op: () => Promise<T>): Promise<T> {
+    return Promise.race([
+      op(),
+      new Promise<never>((_, reject) => setTimeout(() => reject(new Error('Prisma Timeout')), 1500)),
+    ]);
+  }
+
   async getLevels(userId?: string) {
     // 0. Resolve active tier for this user
     let activeTier: 'BEGINNER' | 'INTERMEDIATE' | 'ADVANCED' = 'BEGINNER';
@@ -108,7 +115,7 @@ export class RoadmapService {
 
     if (userId) {
       try {
-        const user = await prisma.user.findUnique({ where: { id: userId } });
+        const user = await this.safeDb(() => prisma.user.findUnique({ where: { id: userId } }));
         if (user?.selectedLevel) {
           activeTier = user.selectedLevel as any;
         }
@@ -129,33 +136,37 @@ export class RoadmapService {
     // 1. Try Prisma DB
     if (isDbAvailable) {
       try {
-        const levels = await prisma.level.findMany({
-          orderBy: { orderIndex: 'asc' },
-          include: {
-            sublevels: {
-              where: { tier: activeTier },
-              orderBy: { orderIndex: 'asc' },
-              include: {
-                stages: {
-                  select: {
-                    id: true,
-                    stageNumber: true,
-                    stageType: true,
-                    title: true,
+        const levels = await this.safeDb(() =>
+          prisma.level.findMany({
+            orderBy: { orderIndex: 'asc' },
+            include: {
+              sublevels: {
+                where: { tier: activeTier },
+                orderBy: { orderIndex: 'asc' },
+                include: {
+                  stages: {
+                    select: {
+                      id: true,
+                      stageNumber: true,
+                      stageType: true,
+                      title: true,
+                    },
+                    orderBy: { stageNumber: 'asc' },
                   },
-                  orderBy: { stageNumber: 'asc' },
                 },
               },
             },
-          },
-        });
+          })
+        );
 
         if (levels && levels.length > 0) {
           let userProgressMap = new Map<number, { currentStage: number; isCompleted: boolean }>();
           if (userId) {
-            const progress = await prisma.userProgress.findMany({
-              where: { userId },
-            });
+            const progress = await this.safeDb(() =>
+              prisma.userProgress.findMany({
+                where: { userId },
+              })
+            );
             progress.forEach((p) => {
               userProgressMap.set(p.sublevelId, {
                 currentStage: p.currentStage,

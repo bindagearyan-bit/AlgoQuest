@@ -8,7 +8,7 @@ export class AuthController {
       const result = await authService.signup(req.body);
       return sendSuccess(res, result, 201);
     } catch (err: any) {
-      return sendError(res, err.message, 400);
+      return sendError(res, err.message, err.statusCode || 400);
     }
   }
 
@@ -35,7 +35,7 @@ export class AuthController {
   }
 
   async logout(req: Request, res: Response, next: NextFunction) {
-    // In stateless JWT or cookie clearance
+    await authService.logout(req.body?.refreshToken);
     return sendSuccess(res, { message: 'Logged out successfully' }, 200);
   }
 
