@@ -59,19 +59,19 @@ export default function LoginPage() {
       {/* UNIFIED 4K PIXEL-ART FANTASY WORLD BACKGROUND (Desktop & Tablet Full-Bleed Scene) */}
       <div className="relative w-full h-[250px] sm:h-[310px] lg:fixed lg:inset-0 lg:h-full lg:w-full z-0 overflow-hidden select-none pointer-events-none">
         <Image
-          src="/images/login-kingdom-4k.webp"
+          src="/images/login-kingdom-master.webp"
           alt="AlgoQuest 16-bit fantasy kingdom at sunset with floating islands, medieval castle, waterfalls, and adventurer knight"
           fill
           priority
           quality={100}
           unoptimized
           sizes="100vw"
-          className="object-cover object-[22%_70%] lg:object-center"
+          className="object-cover object-[20%_65%] lg:object-center"
           style={{ imageRendering: 'pixelated' }}
         />
 
         {/* Subtle Top-Left Twilight Scrim so Header & Headline stay razor-sharp without hiding artwork */}
-        <div className="absolute inset-0 bg-gradient-to-b from-[#0E112A]/75 via-transparent to-[#0E112A]/45 lg:bg-gradient-to-r lg:from-[#0E112A]/65 lg:via-transparent lg:to-[#0E112A]/25" />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#0E112A]/65 via-transparent to-[#0E112A]/35 lg:bg-gradient-to-r lg:from-[#0E112A]/45 lg:via-transparent lg:to-[#0E112A]/15" />
 
         {/* Mobile/Tablet Logo + Headline inside compact top banner */}
         <div className="relative z-10 lg:hidden h-full flex flex-col justify-between p-5 sm:p-7">
