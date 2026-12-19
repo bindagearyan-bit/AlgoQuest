@@ -59,7 +59,7 @@ export default function LoginPage() {
       {/* UNIFIED 4K PIXEL-ART FANTASY WORLD BACKGROUND (Desktop & Tablet Full-Bleed Scene) */}
       <div className="relative w-full h-[250px] sm:h-[310px] lg:fixed lg:inset-0 lg:h-full lg:w-full z-0 overflow-hidden select-none pointer-events-none">
         <Image
-          src="/images/login-kingdom-4k.png"
+          src="/images/login-kingdom-4k.webp"
           alt="AlgoQuest 16-bit fantasy kingdom at sunset with floating islands, medieval castle, waterfalls, and adventurer knight"
           fill
           priority
@@ -124,13 +124,15 @@ export default function LoginPage() {
           </div>
         </header>
 
-        {/* INTEGRATED ANCIENT RPG QUEST BOARD (Docked into Right Sanctuary Terrace) */}
+        {/* INTEGRATED ANCIENT RPG QUEST BOARD (Docked cleanly between the two Sanctuary Lanterns) */}
         <section
           aria-label="Adventurer Quest Login Board"
-          className="w-full max-w-[460px] lg:w-[420px] xl:w-[450px] mx-auto lg:mx-0 lg:mr-[2%] xl:mr-[4%] lg:mt-4"
+          className="w-full max-w-[450px] lg:w-[400px] xl:w-[436px] mx-auto lg:mx-0 lg:mr-[3%] xl:mr-[4.5%] lg:mt-6"
         >
-          {/* Outer Carved Timber & Stone Quest Frame with Hammered Gold Corner Clasps */}
-          <div className="relative bg-[#1B1638]/95 border-[3px] border-[#100E22] ring-2 ring-[#D49B42] shadow-[0_14px_36px_rgba(10,8,26,0.72),6px_6px_0_#100E22] p-1.5 sm:p-2">
+          {/* Outer Carved Stone & Aged Gold Quest Frame */}
+          <div className="relative bg-[#171230]/95 border-[3px] border-[#100E22] ring-2 ring-[#D49B42] shadow-[0_14px_36px_rgba(10,8,26,0.75),6px_6px_0_#100E22] p-1.5 sm:p-2">
+            {/* Warm Amber Top-Rim Lantern Highlight */}
+            <div aria-hidden="true" className="absolute inset-x-4 top-0 h-[2px] bg-[#FFD666]/65 pointer-events-none" />
             {/* 4 Corner Gold Rivet Plates */}
             <span aria-hidden="true" className="absolute -top-1.5 -left-1.5 w-3 h-3 bg-[#FFD666] border-2 border-[#100E22] block" />
             <span aria-hidden="true" className="absolute -top-1.5 -right-1.5 w-3 h-3 bg-[#FFD666] border-2 border-[#100E22] block" />

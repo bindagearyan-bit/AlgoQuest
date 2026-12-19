@@ -167,6 +167,13 @@ if (!isStateLoaded || !memoryUsers.has(DEFAULT_USER.id)) {
 }
 
 export class AuthService {
+  private async safeDb<T = any>(op: () => Promise<T>): Promise<T> {
+    return Promise.race([
+      op(),
+      new Promise<never>((_, reject) => setTimeout(() => reject(new Error('Prisma Timeout')), 3000)),
+    ]);
+  }
+
   async signup(data: { email: string; username: string; password: string; selectedLevel?: 'BEGINNER' | 'INTERMEDIATE' | 'ADVANCED' }) {
     const normalizedEmail = data.email.trim().toLowerCase();
     const normalizedUsername = data.username.trim();
@@ -176,14 +183,16 @@ export class AuthService {
     const selectedLevel = data.selectedLevel || 'BEGINNER';
 
     try {
-      existing = await prisma.user.findFirst({
-        where: {
-          OR: [
-            { email: { equals: normalizedEmail, mode: 'insensitive' } },
-            { username: { equals: normalizedUsername, mode: 'insensitive' } },
-          ],
-        },
-      });
+      existing = await this.safeDb(() =>
+        prisma.user.findFirst({
+          where: {
+            OR: [
+              { email: { equals: normalizedEmail, mode: 'insensitive' } },
+              { username: { equals: normalizedUsername, mode: 'insensitive' } },
+            ],
+          },
+        })
+      );
     } catch (e) {
       isDbAvailable = false;
       // Database offline -> fallback to in-memory store
@@ -315,14 +324,16 @@ export class AuthService {
     let user: any = null;
 
     try {
-      user = await prisma.user.findFirst({
-        where: {
-          OR: [
-            { email: { equals: identifierLower, mode: 'insensitive' } },
-            { username: { equals: identifier, mode: 'insensitive' } },
-          ],
-        },
-      });
+      user = await this.safeDb(() =>
+        prisma.user.findFirst({
+          where: {
+            OR: [
+              { email: { equals: identifierLower, mode: 'insensitive' } },
+              { username: { equals: identifier, mode: 'insensitive' } },
+            ],
+          },
+        })
+      );
     } catch {
       for (const u of memoryUsers.values()) {
         if (u.email?.toLowerCase() === identifierLower || u.username?.toLowerCase() === identifierLower) {
@@ -355,10 +366,12 @@ export class AuthService {
     if (data.selectedLevel) {
       user.selectedLevel = data.selectedLevel;
       try {
-        await prisma.user.update({
-          where: { id: user.id },
-          data: { selectedLevel: data.selectedLevel },
-        });
+        await this.safeDb(() =>
+          prisma.user.update({
+            where: { id: user.id },
+            data: { selectedLevel: data.selectedLevel },
+          })
+        );
       } catch {
         // DB offline fallback
       }
@@ -398,9 +411,11 @@ export class AuthService {
     let user: any = null;
 
     try {
-      user = await prisma.user.findUnique({
-        where: { id: decoded.userId },
-      });
+      user = await this.safeDb(() =>
+        prisma.user.findUnique({
+          where: { id: decoded.userId },
+        })
+      );
     } catch {
       user = memoryUsers.get(decoded.userId);
     }
@@ -430,18 +445,20 @@ export class AuthService {
 
   async getMe(userId: string) {
     try {
-      const user = await prisma.user.findUnique({
-        where: { id: userId },
-        include: {
-          progress: {
-            include: {
-              sublevel: {
-                include: { level: true },
+      const user = await this.safeDb(() =>
+        prisma.user.findUnique({
+          where: { id: userId },
+          include: {
+            progress: {
+              include: {
+                sublevel: {
+                  include: { level: true },
+                },
               },
             },
           },
-        },
-      });
+        })
+      );
 
       if (user) {
         const { passwordHash, ...safeUser } = user;
