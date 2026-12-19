@@ -83,6 +83,13 @@ body {
   animation: pulseGold 2s ease-in-out infinite;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .animate-float-island,
+  .animate-pulse-gold {
+    animation: none !important;
+  }
+}
+
 /* Pixel Art Image Rendering */
 .pixelated {
   image-rendering: pixelated;
