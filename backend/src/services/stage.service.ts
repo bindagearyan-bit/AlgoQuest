@@ -70,7 +70,7 @@ export class StageService {
   private async safeDb<T = any>(op: () => Promise<T>): Promise<T> {
     return Promise.race([
       op(),
-      new Promise<never>((_, reject) => setTimeout(() => reject(new Error('Prisma Timeout')), 1500)),
+      new Promise<never>((_, reject) => setTimeout(() => reject(new Error('Prisma Timeout')), 8000)),
     ]);
   }
 
@@ -244,6 +244,7 @@ export class StageService {
           data: {
             xp: effectiveXpToAdd > 0 ? { increment: effectiveXpToAdd } : undefined,
             streakCount: Math.max(1, user.streakCount),
+            lastActiveDate: new Date(),
           },
         });
 
@@ -268,6 +269,7 @@ export class StageService {
           xpGained,
           bonusXp,
           totalXp: updatedUser.xp,
+          gems: updatedUser.gems,
           streakCount: updatedUser.streakCount,
           hearts: updatedUser.hearts,
           nextStageNumber,
@@ -396,6 +398,7 @@ export class StageService {
       xpGained,
       bonusXp,
       totalXp: memUser.xp,
+      gems: memUser.gems ?? 100,
       streakCount: memUser.streakCount,
       hearts: memUser.hearts,
       nextStageNumber,

@@ -78,6 +78,8 @@ model User {
   longestEscapeStreak Int               @default(0)
   lastEscapeDate      String?
   dailyEscapeRuns     DailyEscapeRun[]
+  hasClaimedSquadBonus Boolean          @default(false)
+  squadMembership     SquadMember?
 
   @@index([email])
   @@index([xp])
@@ -232,4 +234,29 @@ model DailyEscapeRun {
 
   @@index([dateString, timeElapsed])
   @@index([userId, dateString])
+}
+
+model Squad {
+  id         String        @id @default(uuid())
+  name       String        @default("Adventure Party")
+  inviteCode String        @unique
+  leaderId   String
+  maxMembers Int           @default(5)
+  createdAt  DateTime      @default(now())
+  updatedAt  DateTime      @updatedAt
+  members    SquadMember[]
+
+  @@index([inviteCode])
+}
+
+model SquadMember {
+  id       String   @id @default(uuid())
+  squadId  String
+  userId   String   @unique
+  role     String   @default("Party Member")
+  joinedAt DateTime @default(now())
+  squad    Squad    @relation(fields: [squadId], references: [id], onDelete: Cascade)
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([squadId])
 }

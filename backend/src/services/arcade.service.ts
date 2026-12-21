@@ -35,7 +35,7 @@ export class ArcadeService {
   private async safeDb<T>(op: () => Promise<T>): Promise<T> {
     return Promise.race([
       op(),
-      new Promise<T>((_, reject) => setTimeout(() => reject(new Error('Prisma Timeout')), 1500)),
+      new Promise<T>((_, reject) => setTimeout(() => reject(new Error('Prisma Timeout')), 8000)),
     ]);
   }
 
@@ -286,7 +286,7 @@ export class ArcadeService {
         );
 
         // Update User XP, Gems, Streak
-        await this.safeDb(() =>
+        const updatedDbUser: any = await this.safeDb(() =>
           prisma.user.update({
             where: { id: userId },
             data: {
@@ -295,9 +295,13 @@ export class ArcadeService {
               dailyEscapeStreak: currentStreak,
               longestEscapeStreak: longestStreak,
               lastEscapeDate: isVictory ? todayUtc : dbUser?.lastEscapeDate,
+              lastActiveDate: new Date(),
             },
           })
         );
+        if (updatedDbUser) {
+          dbUser = updatedDbUser;
+        }
 
         // Award Milestone Badge if unlocked
         if (milestoneUnlocked?.badgeTitle) {
@@ -361,6 +365,7 @@ export class ArcadeService {
         memU.longestEscapeStreak = longestStreak;
         if (isVictory) memU.lastEscapeDate = todayUtc;
         memoryUsers.set(userId, memU);
+        dbUser = memU;
       }
 
       if (dailyBadge) {
@@ -388,6 +393,8 @@ export class ArcadeService {
       roomsCleared: clampedRooms,
       timeElapsed: clampedTime,
       livesRemaining: clampedLives,
+      totalXp: dbUser?.xp ?? 0,
+      gems: dbUser?.gems ?? 100,
       xpBreakdown: {
         baseXP,
         timeBonus,

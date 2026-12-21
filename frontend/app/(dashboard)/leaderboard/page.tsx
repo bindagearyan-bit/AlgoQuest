@@ -4,11 +4,12 @@ import React, { useState } from 'react';
 import Image from 'next/image';
 import { useQuery } from '@tanstack/react-query';
 import { gamificationApi } from '@/lib/api/gamification';
-import { PixelCard } from '@/components/ui/PixelCard';
-import { Trophy, Medal, Zap, Flame, Crown, Shield } from 'lucide-react';
+import { useUser } from '@/lib/hooks/useUser';
+import { Flame, Zap, Crown } from 'lucide-react';
 
 export default function LeaderboardPage() {
   const [league, setLeague] = useState<'BRONZE' | 'SILVER' | 'GOLD' | 'DIAMOND'>('BRONZE');
+  const { user: currentUser } = useUser();
 
   const { data: leaderboard, isLoading } = useQuery({
     queryKey: ['leaderboard', league],
@@ -22,7 +23,19 @@ export default function LeaderboardPage() {
     { id: 'DIAMOND', label: 'Diamond Knights', color: '#00E5FF' },
   ] as const;
 
-  const biomeBadges = ['🏡 Village Knight', '🏰 Citadel Lord', '🍃 Isles Mage', '❄️ Glacier Ranger', '🌋 Volcano Berserker', '👑 Sky Champion'];
+  const getTierLabel = (selectedLevel?: string) => {
+    switch (selectedLevel) {
+      case 'ADVANCED':
+        return '🔴 Advanced Tier';
+      case 'INTERMEDIATE':
+        return '🟡 Intermediate Tier';
+      case 'BEGINNER':
+      default:
+        return '🟢 Beginner Tier';
+    }
+  };
+
+  const rows = leaderboard || [];
 
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 py-8 space-y-6">
@@ -85,10 +98,20 @@ export default function LeaderboardPage() {
           <div className="py-12 text-center font-pixel text-xs text-[#1A2744]">
             RETRIEVING GUILD NOTICE BOARD...
           </div>
+        ) : rows.length === 0 ? (
+          <div className="py-12 px-6 text-center space-y-2">
+            <div className="font-pixel text-xs text-[#3E2723]">
+              NO HEROES IN {league} DIVISION YET
+            </div>
+            <p className="font-body text-xs sm:text-sm text-slate-600 max-w-md mx-auto">
+              Complete stages and daily dungeons to earn XP and be the first hero ranked in this division!
+            </p>
+          </div>
         ) : (
           <div className="divide-y divide-[#3E2723]/15">
-            {(leaderboard || []).map((user: any, idx: number) => {
+            {rows.map((user: any, idx: number) => {
               const isTop3 = idx < 3;
+              const isMe = currentUser?.id && user.id === currentUser.id;
               const rankColor =
                 idx === 0
                   ? 'text-amber-600 font-bold'
@@ -102,7 +125,11 @@ export default function LeaderboardPage() {
                 <div
                   key={user.id || idx}
                   className={`flex items-center justify-between p-4 sm:px-6 transition-colors ${
-                    isTop3 ? 'bg-[#FFF4D6]' : 'hover:bg-white/60'
+                    isMe
+                      ? 'bg-[#FFF3C4]'
+                      : isTop3
+                      ? 'bg-[#FFF4D6]'
+                      : 'hover:bg-white/60'
                   }`}
                 >
                   <div className="flex items-center gap-4">
@@ -113,17 +140,17 @@ export default function LeaderboardPage() {
 
                     {/* Character Avatar */}
                     <div className="w-10 h-10 rounded-xl bg-[#4CAF50] flex items-center justify-center text-white font-pixel text-xs border-2 border-[#1B2A4A] shadow-[2px_2px_0_#1B2A4A]">
-                      {user.username.slice(0, 2).toUpperCase()}
+                      {(user.username || 'AQ').slice(0, 2).toUpperCase()}
                     </div>
 
-                    {/* Name & Biome Badge */}
+                    {/* Name & Real Tier Badge */}
                     <div>
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-2 flex-wrap">
                         <h3 className="font-pixel text-xs text-[#1A2744]">
-                          {user.username}
+                          {user.username} {isMe ? '(You)' : ''}
                         </h3>
                         <span className="text-[9px] font-pixel text-[#2E7D32] bg-emerald-100/70 px-2 py-0.5 rounded border border-emerald-300">
-                          {biomeBadges[idx % biomeBadges.length]}
+                          {getTierLabel(user.selectedLevel)}
                         </span>
                       </div>
                       <div className="flex items-center gap-2 mt-1">
@@ -138,7 +165,7 @@ export default function LeaderboardPage() {
                   {/* Gold XP Total */}
                   <div className="flex items-center gap-1.5 font-pixel text-xs text-[#3E2723] bg-[#FFD54F]/30 px-3 py-1.5 rounded-full border border-[#FFD54F]">
                     <Zap size={14} className="text-amber-600 fill-amber-500" />
-                    <span>{user.xp} XP</span>
+                    <span>{user.xp || 0} XP</span>
                   </div>
                 </div>
               );

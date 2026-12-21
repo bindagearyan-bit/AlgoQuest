@@ -82,7 +82,7 @@ export class Judge0Service {
   private async safeDb<T = any>(op: () => Promise<T>): Promise<T> {
     return Promise.race([
       op(),
-      new Promise<never>((_, reject) => setTimeout(() => reject(new Error('Prisma Timeout')), 1500)),
+      new Promise<never>((_, reject) => setTimeout(() => reject(new Error('Prisma Timeout')), 8000)),
     ]);
   }
 

@@ -58,15 +58,18 @@ export default function DynamicStagePage() {
           ...user,
           xp: res?.totalXp !== undefined ? res.totalXp : (user.xp || 0) + earnedXp,
           selectedLevel: res?.tierPromoted ? res.tierPromoted.toTier : user.selectedLevel,
-          gems: (user.gems || 0) + (res?.tierPromoted?.bonusGems || 0),
+          gems: res?.gems !== undefined ? res.gems : (user.gems || 0) + (res?.tierPromoted?.bonusGems || 0),
+          streakCount: res?.streakCount !== undefined ? res.streakCount : user.streakCount,
         });
       }
 
+      queryClient.invalidateQueries({ queryKey: ['currentUser'] });
+      queryClient.invalidateQueries({ queryKey: ['userProgress'] });
+      queryClient.invalidateQueries({ queryKey: ['levels'] });
+      queryClient.invalidateQueries({ queryKey: ['leaderboard'] });
+
       if (res?.tierPromoted) {
         setTierPromotion(res.tierPromoted);
-        queryClient.invalidateQueries({ queryKey: ['levels'] });
-        queryClient.invalidateQueries({ queryKey: ['userProgress'] });
-        queryClient.invalidateQueries({ queryKey: ['me'] });
       }
 
       if (res?.badgeAwarded || res?.isSublevelCompleted || stageNumber >= maxStage) {

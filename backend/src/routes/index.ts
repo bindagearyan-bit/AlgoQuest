@@ -8,6 +8,7 @@ import onboardingRoutes from './onboarding.routes';
 import judge0Routes from './judge0.routes';
 import badgeRoutes from './badge.routes';
 import arcadeRoutes from './arcade.routes';
+import squadRoutes from './squad.routes';
 import { judge0Controller } from '../controllers/judge0.controller';
 import { authGuard } from '../middlewares/authGuard';
 
@@ -23,6 +24,7 @@ router.use('/onboarding', onboardingRoutes);
 router.use('/judge0', judge0Routes);
 router.use('/badges', badgeRoutes);
 router.use('/arcade', arcadeRoutes);
+router.use('/squad', squadRoutes);
 
 // Direct top-level submissions history
 router.get('/submissions/me', authGuard, judge0Controller.getMySubmissions);

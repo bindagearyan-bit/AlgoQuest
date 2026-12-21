@@ -170,7 +170,7 @@ export class AuthService {
   private async safeDb<T = any>(op: () => Promise<T>): Promise<T> {
     return Promise.race([
       op(),
-      new Promise<never>((_, reject) => setTimeout(() => reject(new Error('Prisma Timeout')), 3000)),
+      new Promise<never>((_, reject) => setTimeout(() => reject(new Error('Prisma Timeout')), 8000)),
     ]);
   }
 
@@ -362,18 +362,23 @@ export class AuthService {
       throw new Error('Invalid email or password');
     }
 
-    // Update selected level if explicitly passed
-    if (data.selectedLevel) {
-      user.selectedLevel = data.selectedLevel;
-      try {
-        await this.safeDb(() =>
-          prisma.user.update({
-            where: { id: user.id },
-            data: { selectedLevel: data.selectedLevel },
-          })
-        );
-      } catch {
-        // DB offline fallback
+    // Update selected level & lastActiveDate in DB when reachable
+    try {
+      await this.safeDb(() =>
+        prisma.user.update({
+          where: { id: user.id },
+          data: {
+            ...(data.selectedLevel ? { selectedLevel: data.selectedLevel } : {}),
+            lastActiveDate: new Date(),
+          },
+        })
+      );
+      if (data.selectedLevel) {
+        user.selectedLevel = data.selectedLevel;
+      }
+    } catch {
+      if (data.selectedLevel) {
+        user.selectedLevel = data.selectedLevel;
       }
       memoryUsers.set(user.id, user);
       saveStateToDisk();

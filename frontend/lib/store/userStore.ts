@@ -43,7 +43,9 @@ export const useUserStore = create<UserState>((set) => ({
         state.user.xp === user.xp &&
         state.user.hearts === user.hearts &&
         state.user.gems === user.gems &&
-        state.user.streakCount === user.streakCount
+        state.user.streakCount === user.streakCount &&
+        state.user.selectedLevel === user.selectedLevel &&
+        state.user.currentLeague === user.currentLeague
       ) {
         return state;
       }

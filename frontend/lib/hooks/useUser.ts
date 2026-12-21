@@ -20,7 +20,8 @@ export function useUser() {
       }
     },
     enabled: Boolean(token),
-    staleTime: 1000 * 60 * 5, // 5 minutes
+    staleTime: 1000 * 30, // 30 seconds so XP & gems stay fresh
+    refetchOnWindowFocus: true,
   });
 
   useEffect(() => {

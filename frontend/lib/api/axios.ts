@@ -26,8 +26,12 @@ api.interceptors.response.use(
       const refreshToken = Cookies.get('refresh_token');
       if (refreshToken) {
         try {
+          const refreshUrl =
+            typeof window !== 'undefined'
+              ? '/api/v1/auth/refresh-token'
+              : `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api/v1'}/auth/refresh-token`;
           const res = await axios.post(
-            `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api/v1'}/auth/refresh-token`,
+            refreshUrl,
             { refreshToken }
           );
           if (res.data?.success && res.data.data?.accessToken) {

@@ -1,19 +1,12 @@
 import prisma from '../config/prisma';
 import redis from '../config/redis';
-
-const MOCK_LEADERBOARD = [
-  { rank: 1, id: '1', username: 'PixelMaster', avatar: 'avatar1.png', xp: 2450, streakCount: 14, currentLeague: 'BRONZE' },
-  { rank: 2, id: '2', username: 'AlgoNinja', avatar: 'avatar2.png', xp: 1980, streakCount: 9, currentLeague: 'BRONZE' },
-  { rank: 3, id: '3', username: 'ByteKnight', avatar: 'avatar3.png', xp: 1720, streakCount: 7, currentLeague: 'BRONZE' },
-  { rank: 4, id: '4', username: 'CodeWizard', avatar: 'avatar4.png', xp: 1490, streakCount: 5, currentLeague: 'BRONZE' },
-  { rank: 5, id: '5', username: 'RetroDev', avatar: 'avatar5.png', xp: 1200, streakCount: 3, currentLeague: 'BRONZE' },
-];
+import { memoryUsers, saveStateToDisk } from './auth.service';
 
 export class GamificationService {
   private async safeDb<T = any>(op: () => Promise<T>): Promise<T> {
     return Promise.race([
       op(),
-      new Promise<never>((_, reject) => setTimeout(() => reject(new Error('Prisma Timeout')), 1500)),
+      new Promise<never>((_, reject) => setTimeout(() => reject(new Error('Prisma Timeout')), 8000)),
     ]);
   }
 
@@ -29,12 +22,14 @@ export class GamificationService {
           };
         }
 
-        const updated = await prisma.user.update({
-          where: { id: userId },
-          data: {
-            hearts: { decrement: 1 },
-          },
-        });
+        const updated = await this.safeDb(() =>
+          prisma.user.update({
+            where: { id: userId },
+            data: {
+              hearts: { decrement: 1 },
+            },
+          })
+        );
 
         const key = `heart:regen:${userId}`;
         const exists = await redis.get(key);
@@ -48,8 +43,27 @@ export class GamificationService {
           regenSecondsRemaining: 1800,
         };
       }
-    } catch (e) {
-      // Fallback
+    } catch {
+      // Offline fallback below
+    }
+
+    const memUser = memoryUsers.get(userId);
+    if (memUser) {
+      if ((memUser.hearts ?? 5) <= 0) {
+        return {
+          hearts: 0,
+          message: 'No hearts left! Wait for regeneration or refill with gems.',
+          empty: true,
+        };
+      }
+      memUser.hearts = Math.max(0, (memUser.hearts ?? 5) - 1);
+      memoryUsers.set(userId, memUser);
+      saveStateToDisk();
+      return {
+        hearts: memUser.hearts,
+        maxHearts: memUser.maxHearts ?? 5,
+        regenSecondsRemaining: 1800,
+      };
     }
 
     return {
@@ -60,36 +74,52 @@ export class GamificationService {
   }
 
   async refillHearts(userId: string) {
-    let user: any = null;
+    const REFILL_COST_GEMS = 50;
     try {
-      user = await this.safeDb(() => prisma.user.findUnique({ where: { id: userId } }));
-    } catch {
-      // Fallback handled below
+      const user = await this.safeDb(() => prisma.user.findUnique({ where: { id: userId } }));
+      if (user) {
+        if (user.gems < REFILL_COST_GEMS) {
+          const err: any = new Error(`Not enough gems. Need ${REFILL_COST_GEMS} gems to refill hearts.`);
+          err.statusCode = 400;
+          throw err;
+        }
+
+        const updated = await this.safeDb(() =>
+          prisma.user.update({
+            where: { id: userId },
+            data: {
+              gems: { decrement: REFILL_COST_GEMS },
+              hearts: 5,
+            },
+          })
+        );
+
+        await redis.del(`heart:regen:${userId}`);
+
+        return {
+          hearts: updated.hearts,
+          gems: updated.gems,
+          message: 'Hearts fully restored!',
+        };
+      }
+    } catch (e: any) {
+      if (e?.statusCode) throw e;
     }
 
-    if (user) {
-      const REFILL_COST_GEMS = 50;
-      if (user.gems < REFILL_COST_GEMS) {
+    const memUser = memoryUsers.get(userId);
+    if (memUser) {
+      if ((memUser.gems ?? 100) < REFILL_COST_GEMS) {
         const err: any = new Error(`Not enough gems. Need ${REFILL_COST_GEMS} gems to refill hearts.`);
         err.statusCode = 400;
         throw err;
       }
-
-      const updated = await this.safeDb(() =>
-        prisma.user.update({
-          where: { id: userId },
-          data: {
-            gems: { decrement: REFILL_COST_GEMS },
-            hearts: 5,
-          },
-        })
-      );
-
-      await redis.del(`heart:regen:${userId}`);
-
+      memUser.gems = (memUser.gems ?? 100) - REFILL_COST_GEMS;
+      memUser.hearts = 5;
+      memoryUsers.set(userId, memUser);
+      saveStateToDisk();
       return {
-        hearts: updated.hearts,
-        gems: updated.gems,
+        hearts: memUser.hearts,
+        gems: memUser.gems,
         message: 'Hearts fully restored!',
       };
     }
@@ -119,21 +149,34 @@ export class GamificationService {
             xp: true,
             streakCount: true,
             currentLeague: true,
+            selectedLevel: true,
           },
         })
       );
 
-      if (users && users.length > 0) {
-        return users.map((u, index) => ({
+      // Always return real database records (including [] if division has no players yet)
+      return (users || []).map((u: any, index: number) => ({
+        rank: index + 1,
+        ...u,
+      }));
+    } catch {
+      // Only if database is unreachable: return real in-memory session users in this league (never preseeded bots)
+      const memList = Array.from(memoryUsers.values())
+        .filter((u: any) => (u.currentLeague || 'BRONZE') === league)
+        .sort((a: any, b: any) => (b.xp || 0) - (a.xp || 0))
+        .slice(0, limit)
+        .map((u: any, index: number) => ({
           rank: index + 1,
-          ...u,
+          id: u.id,
+          username: u.username,
+          avatar: u.avatar,
+          xp: u.xp ?? 0,
+          streakCount: u.streakCount ?? 0,
+          currentLeague: u.currentLeague || 'BRONZE',
+          selectedLevel: u.selectedLevel || 'BEGINNER',
         }));
-      }
-    } catch (e) {
-      // Fallback for offline mode
+      return memList;
     }
-
-    return MOCK_LEADERBOARD;
   }
 
   async getBadges(userId: string) {
@@ -146,19 +189,21 @@ export class GamificationService {
     ];
 
     try {
-      const achievements = await prisma.userAchievement.findMany({
-        where: { userId },
-        orderBy: { unlockedAt: 'desc' },
-      });
+      const achievements = await this.safeDb(() =>
+        prisma.userAchievement.findMany({
+          where: { userId },
+          orderBy: { unlockedAt: 'desc' },
+        })
+      );
 
-      const unlockedIds = new Set(achievements.map((a) => a.achievement));
+      const unlockedIds = new Set(achievements.map((a: any) => a.achievement));
 
       return allBadges.map((badge) => ({
         ...badge,
         isUnlocked: unlockedIds.has(badge.id),
-        unlockedAt: achievements.find((a) => a.achievement === badge.id)?.unlockedAt || null,
+        unlockedAt: achievements.find((a: any) => a.achievement === badge.id)?.unlockedAt || null,
       }));
-    } catch (e) {
+    } catch {
       return allBadges.map((b, idx) => ({
         ...b,
         isUnlocked: idx === 0,
