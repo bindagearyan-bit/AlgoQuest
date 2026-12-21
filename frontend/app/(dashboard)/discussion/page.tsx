@@ -59,14 +59,14 @@ export default function DiscussionPage() {
 
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 py-8 space-y-6">
-      <div className="text-center space-y-2">
-        <span className="font-pixel text-[10px] text-[#8B7FD9] uppercase">
+      <div className="text-center space-y-2 bg-[#111633]/85 backdrop-blur-sm border-2 border-[#FFD54F]/60 rounded-2xl p-5 shadow-[4px_4px_0_#0B0F24]">
+        <span className="font-pixel text-[10px] text-[#FFD54F] uppercase">
           GUILD TAVERN
         </span>
-        <h1 className="font-pixel text-lg sm:text-2xl text-[#1A2744]">
+        <h1 className="font-pixel text-lg sm:text-2xl text-white drop-shadow-[2px_2px_0_#0B0F24]">
           COMMUNITY DISCUSSION
         </h1>
-        <p className="font-body text-xs sm:text-sm text-slate-600 max-w-md mx-auto">
+        <p className="font-body text-xs sm:text-sm text-slate-200 max-w-md mx-auto">
           Ask questions, discuss algorithm invariants, and share optimal trade-offs with other heroes.
         </p>
       </div>
@@ -79,7 +79,7 @@ export default function DiscussionPage() {
             placeholder="Ask a question or discuss an algorithmic stage..."
             value={newTitle}
             onChange={(e) => setNewTitle(e.target.value)}
-            className="flex-1 px-4 py-2.5 rounded-xl border-2 border-[#1A2744]/20 bg-white font-body text-sm outline-none focus:border-[#8B7FD9]"
+            className="flex-1 px-4 py-2.5 rounded-xl border-2 border-[#1A2744]/20 bg-white text-[#1A2744] font-body text-sm outline-none focus:border-[#FFD54F]"
           />
           <PixelButton type="submit" variant="mint" size="md">
             <Send size={14} className="mr-1.5" /> POST

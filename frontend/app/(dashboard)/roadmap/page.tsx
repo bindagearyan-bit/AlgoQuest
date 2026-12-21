@@ -176,10 +176,10 @@ export default function RoadmapPage() {
   });
 
   return (
-    <div className="relative min-h-[calc(100vh-64px)] w-full bg-gradient-to-b from-[#F3C8DD] via-[#C7D3F5] to-[#FCE4C8] flex flex-col justify-between overflow-x-hidden">
+    <div className="relative min-h-[calc(100vh-64px)] w-full bg-transparent flex flex-col justify-between overflow-x-hidden">
       {/* Upper Control Bar */}
       <div className="relative z-30 max-w-5xl mx-auto w-full px-4 sm:px-6 pt-8 pb-4 text-center sm:text-left flex flex-col sm:flex-row items-center justify-between gap-4">
-        <div>
+        <div className="bg-white/80 backdrop-blur-sm px-4 py-3 rounded-2xl border-2 border-[#1B2A4A] shadow-[3px_3px_0_#1B2A4A]">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/80 border-2 border-[#1B2A4A] text-[9px] font-pixel text-[#2E7D32] mb-2 shadow-sm">
             <Compass size={12} className="text-emerald-700" />
             <span>SYLLABUS EXPEDITION SYSTEM</span>

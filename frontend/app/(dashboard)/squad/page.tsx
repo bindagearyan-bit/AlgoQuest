@@ -18,14 +18,14 @@ export default function SquadPage() {
 
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 py-8 space-y-6">
-      <div className="text-center space-y-2">
-        <span className="font-pixel text-[10px] text-[#8B7FD9] uppercase">
+      <div className="text-center space-y-2 bg-[#111633]/85 backdrop-blur-sm border-2 border-[#FFD54F]/60 rounded-2xl p-5 shadow-[4px_4px_0_#0B0F24]">
+        <span className="font-pixel text-[10px] text-[#FFD54F] uppercase">
           GUILD FELLOWSHIP
         </span>
-        <h1 className="font-pixel text-lg sm:text-2xl text-[#1A2744]">
+        <h1 className="font-pixel text-lg sm:text-2xl text-white drop-shadow-[2px_2px_0_#0B0F24]">
           YOUR ADVENTURE SQUAD
         </h1>
-        <p className="font-body text-xs sm:text-sm text-slate-600 max-w-md mx-auto">
+        <p className="font-body text-xs sm:text-sm text-slate-200 max-w-md mx-auto">
           Form a party with fellow coders to earn shared gem rewards and conquer boss stages together.
         </p>
       </div>
@@ -34,15 +34,15 @@ export default function SquadPage() {
         {/* Squad Invite Card */}
         <PixelCard variant="blue" className="md:col-span-1 space-y-4">
           <div className="flex items-center gap-2">
-            <UserPlus className="w-5 h-5 text-[#8B7FD9]" />
-            <h3 className="font-pixel text-xs text-[#1A2744] uppercase">INVITE ALLIES</h3>
+            <UserPlus className="w-5 h-5 text-[#7FFFD4]" />
+            <h3 className="font-pixel text-xs text-white uppercase">INVITE ALLIES</h3>
           </div>
 
-          <p className="font-body text-xs text-slate-600 leading-relaxed">
+          <p className="font-body text-xs text-slate-200 leading-relaxed">
             Share your guild invite code. When a friend joins, both of you earn 50 bonus gems!
           </p>
 
-          <div className="p-3 bg-white rounded-xl border border-[#1A2744]/20 font-mono text-xs text-center text-[#8B7FD9] font-bold">
+          <div className="p-3 bg-white rounded-xl border border-[#1A2744]/20 font-mono text-xs text-center text-[#1B2A4A] font-bold">
             {inviteCode}
           </div>
 
