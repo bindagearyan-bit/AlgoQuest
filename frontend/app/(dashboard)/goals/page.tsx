@@ -5,6 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import { gamificationApi } from '@/lib/api/gamification';
 import { useUser } from '@/lib/hooks/useUser';
 import { PixelCard } from '@/components/ui/PixelCard';
+import { Progress } from '@/components/ui/8bit/progress';
 import { Flame, Trophy, Award, CheckCircle2, Zap } from 'lucide-react';
 
 export default function GoalsPage() {
@@ -42,13 +43,15 @@ export default function GoalsPage() {
 
         <div className="space-y-2 mb-4">
           <div className="flex justify-between font-pixel text-xs text-slate-100">
-            <span>TODAY'S HARVEST</span>
+            <span>TODAY&apos;S HARVEST</span>
             <span>{Math.min(50, user?.xp || 0)} / 50 XP</span>
           </div>
-          <div className="w-full h-4 bg-slate-800 rounded-full overflow-hidden border border-[#7FFFD4]/40">
-            <div
-              className="h-full bg-[#7FFFD4]"
-              style={{ width: `${Math.min(100, ((user?.xp || 0) / 50) * 100)}%` }}
+          <div className="px-1">
+            <Progress
+              value={Math.min(100, ((user?.xp || 0) / 50) * 100)}
+              variant="retro"
+              className="h-4 bg-slate-800"
+              progressBg="bg-[#7FFFD4]"
             />
           </div>
         </div>
@@ -86,11 +89,11 @@ export default function GoalsPage() {
                 <div className="text-3xl shrink-0 p-2 rounded-xl bg-white border border-slate-200 shadow-sm">
                   {badge.icon}
                 </div>
-                <div>
-                  <div className="flex items-center gap-2 mb-1">
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-2 mb-1 flex-wrap">
                     <h3 className="font-pixel text-xs text-[#1A2744]">{badge.title}</h3>
                     {badge.isUnlocked && (
-                      <CheckCircle2 size={14} className="text-emerald-500" />
+                      <CheckCircle2 size={14} className="text-emerald-500 shrink-0" />
                     )}
                   </div>
                   <p className="font-body text-xs text-slate-600 leading-relaxed">

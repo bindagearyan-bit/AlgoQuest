@@ -9,6 +9,7 @@ import { PixelButton } from '@/components/ui/PixelButton';
 import { PixelModal } from '@/components/ui/PixelModal';
 import { PixelInput } from '@/components/ui/PixelInput';
 import { PixelBadge } from '@/components/ui/PixelBadge';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/8bit/tabs';
 import { PIXEL_BADGE_CATALOG, getPixelBadgeBySublevelId } from '@/lib/data/pixelBadgeCatalog';
 import {
   Flame,
@@ -194,26 +195,37 @@ export default function ProfilePage() {
             </div>
           </div>
 
-          {/* Filter Pills */}
-          <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-xl border border-slate-300">
-            {(['ALL', 'EARNED', 'LOCKED'] as const).map((f) => (
-              <button
-                key={f}
-                onClick={() => setBadgeFilter(f)}
-                className={`font-pixel text-[8px] sm:text-[9px] px-3 py-1.5 rounded-lg transition-all ${
-                  badgeFilter === f
-                    ? 'bg-[#1B2A4A] text-[#FFD54F] shadow-sm'
-                    : 'text-slate-600 hover:bg-slate-200'
-                }`}
+          {/* Accessible 8bitcn Filter Tabs */}
+          <Tabs
+            value={badgeFilter}
+            onValueChange={(v) => setBadgeFilter(v as 'ALL' | 'EARNED' | 'LOCKED')}
+            className="w-full sm:w-auto px-1"
+          >
+            <TabsList className="grid grid-cols-3 w-full sm:w-auto h-auto bg-slate-100 p-1">
+              <TabsTrigger
+                value="ALL"
+                className="font-pixel text-[8px] sm:text-[9px] px-2.5 sm:px-3 py-1.5 text-slate-600 data-[state=active]:bg-[#1B2A4A] data-[state=active]:text-[#FFD54F]"
               >
-                {f === 'ALL' ? 'ALL (54)' : f === 'EARNED' ? `EARNED (${earnedCount})` : `LOCKED (${54 - earnedCount})`}
-              </button>
-            ))}
-          </div>
+                ALL ({badgesList.length || 54})
+              </TabsTrigger>
+              <TabsTrigger
+                value="EARNED"
+                className="font-pixel text-[8px] sm:text-[9px] px-2.5 sm:px-3 py-1.5 text-slate-600 data-[state=active]:bg-[#1B2A4A] data-[state=active]:text-[#FFD54F]"
+              >
+                EARNED ({earnedCount})
+              </TabsTrigger>
+              <TabsTrigger
+                value="LOCKED"
+                className="font-pixel text-[8px] sm:text-[9px] px-2.5 sm:px-3 py-1.5 text-slate-600 data-[state=active]:bg-[#1B2A4A] data-[state=active]:text-[#FFD54F]"
+              >
+                LOCKED ({(badgesList.length || 54) - earnedCount})
+              </TabsTrigger>
+            </TabsList>
+          </Tabs>
         </div>
 
         {/* Badges Grid */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-6 justify-items-center py-2">
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4 sm:gap-6 justify-items-center py-2">
           {filteredBadges.map((badge) => (
             <PixelBadge
               key={badge.id}
@@ -279,7 +291,7 @@ export default function ProfilePage() {
                 />
               </div>
 
-              <div className="border-t border-slate-700 pt-3 flex items-center justify-between text-[8px] font-pixel text-slate-400">
+              <div className="border-t border-slate-700 pt-3 flex flex-wrap items-center justify-between gap-2 text-[8px] font-pixel text-slate-400">
                 <span>SEAL: VERIFIED</span>
                 <span>CODE: AQ-{selectedBadge.id}-{Date.now().toString(36).substring(0, 6).toUpperCase()}</span>
               </div>

@@ -7,6 +7,7 @@ import { useUser } from '@/lib/hooks/useUser';
 import { useUserStore } from '@/lib/store/userStore';
 import { PixelCard } from '@/components/ui/PixelCard';
 import { PixelButton } from '@/components/ui/PixelButton';
+import { Alert, AlertDescription } from '@/components/ui/8bit/alert';
 import { Users, UserPlus, Share2, LogOut, RefreshCw, Pencil, Check, X } from 'lucide-react';
 
 export default function SquadPage() {
@@ -113,21 +114,33 @@ export default function SquadPage() {
       </div>
 
       {feedback && (
-        <div
-          className={`px-4 py-3 rounded-xl border-2 font-body text-xs sm:text-sm flex items-center justify-between ${
-            feedback.type === 'success'
-              ? 'bg-emerald-950/90 border-emerald-400 text-emerald-100'
-              : 'bg-rose-950/90 border-rose-400 text-rose-100'
-          }`}
-        >
-          <span>{feedback.text}</span>
-          <button
-            type="button"
-            onClick={() => setFeedback(null)}
-            className="text-xs opacity-75 hover:opacity-100 ml-3"
+        <div className="px-1.5">
+          <Alert
+            variant={feedback.type === 'error' ? 'destructive' : 'default'}
+            className={
+              feedback.type === 'success'
+                ? 'bg-emerald-950/95 text-emerald-100'
+                : 'bg-rose-950/95 text-rose-100'
+            }
           >
-            ✕
-          </button>
+            <div className="flex items-center justify-between gap-3 w-full">
+              <AlertDescription
+                className={`font-body text-xs sm:text-sm ${
+                  feedback.type === 'success' ? 'text-emerald-100' : 'text-rose-100'
+                }`}
+              >
+                {feedback.text}
+              </AlertDescription>
+              <button
+                type="button"
+                aria-label="Dismiss notification"
+                onClick={() => setFeedback(null)}
+                className="text-xs opacity-75 hover:opacity-100 shrink-0 p-1"
+              >
+                ✕
+              </button>
+            </div>
+          </Alert>
         </div>
       )}
 
@@ -293,10 +306,10 @@ export default function SquadPage() {
                         {member.username.slice(0, 2).toUpperCase()}
                       </div>
                       <div className="min-w-0">
-                        <h4 className="font-pixel text-xs text-[#1A2744] truncate">
+                        <h4 className="font-pixel text-[11px] sm:text-xs text-[#1A2744] truncate">
                           {member.username} {isMe ? '(You)' : ''}
                         </h4>
-                        <span className="font-body text-[11px] text-slate-500">
+                        <span className="font-body text-[11px] text-slate-500 block truncate">
                           {member.role} • {member.selectedLevel} • {member.xp} XP
                         </span>
                       </div>

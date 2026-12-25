@@ -6,6 +6,7 @@ import { PixelCard } from '../ui/PixelCard';
 import { CodeEditor } from './CodeEditor';
 import { judge0Api } from '@/lib/api/judge0';
 import { useStageStore } from '@/lib/store/stageStore';
+import { Alert, AlertDescription } from '@/components/ui/8bit/alert';
 import { Swords, CheckCircle2, XCircle, Terminal } from 'lucide-react';
 
 interface ProblemStageProps {
@@ -152,24 +153,30 @@ export const ProblemStage: React.FC<ProblemStageProps> = ({
             </div>
 
             {executionMessage && (
-              <p className="font-pixel text-[10px] text-amber-300">{executionMessage}</p>
+              <div className="px-1">
+                <Alert className="bg-[#121032] text-amber-200 border-none">
+                  <AlertDescription className="font-pixel text-[10px] text-amber-200 leading-relaxed">
+                    {executionMessage}
+                  </AlertDescription>
+                </Alert>
+              </div>
             )}
 
             <div className="space-y-2">
               {testResults.map((tc, idx) => (
                 <div
                   key={idx}
-                  className={`p-2.5 rounded-lg border flex items-center justify-between ${
+                  className={`p-2.5 rounded-lg border flex flex-col sm:flex-row sm:items-center justify-between gap-2 ${
                     tc.passed
                       ? 'border-emerald-500/40 bg-emerald-950/30 text-emerald-300'
                       : 'border-rose-500/40 bg-rose-950/30 text-rose-300'
                   }`}
                 >
-                  <div className="flex items-center gap-2">
-                    {tc.passed ? <CheckCircle2 size={16} /> : <XCircle size={16} />}
-                    <span>Test Case #{idx + 1}: Input: {tc.input}</span>
+                  <div className="flex items-center gap-2 min-w-0">
+                    {tc.passed ? <CheckCircle2 size={16} className="shrink-0" /> : <XCircle size={16} className="shrink-0" />}
+                    <span className="break-all">Test Case #{idx + 1}: Input: {tc.input}</span>
                   </div>
-                  <div className="flex items-center gap-3 text-[11px]">
+                  <div className="flex flex-wrap items-center gap-3 text-[11px] shrink-0">
                     <span>Expected: {tc.expected}</span>
                     <span>Actual: {tc.actual}</span>
                     {tc.runtimeMs && <span className="opacity-60">{tc.runtimeMs}ms</span>}

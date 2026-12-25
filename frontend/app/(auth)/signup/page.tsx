@@ -11,6 +11,7 @@ import { SkylineBackground } from '@/components/layout/SkylineBackground';
 import { PixelCard } from '@/components/ui/PixelCard';
 import { PixelButton } from '@/components/ui/PixelButton';
 import { PixelInput } from '@/components/ui/PixelInput';
+import { Alert, AlertDescription } from '@/components/ui/8bit/alert';
 
 const signupSchema = z
   .object({
@@ -85,8 +86,12 @@ export default function SignupPage() {
             </h1>
 
             {serverError && (
-              <div className="mb-4 p-3 bg-rose-50 border border-rose-300 rounded-xl text-xs font-pixel text-rose-600 text-center">
-                {serverError}
+              <div className="mb-5 px-1.5">
+                <Alert variant="destructive" className="bg-rose-50 text-rose-700">
+                  <AlertDescription className="font-pixel text-[10px] text-rose-700 leading-relaxed">
+                    {serverError}
+                  </AlertDescription>
+                </Alert>
               </div>
             )}
 

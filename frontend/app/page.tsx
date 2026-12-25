@@ -23,24 +23,24 @@ export default function LandingPage() {
   return (
     <SkylineBackground>
       {/* Header Bar */}
-      <header className="max-w-7xl mx-auto px-6 py-6 flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <div className="w-9 h-9 rounded-xl bg-[#8B7FD9] flex items-center justify-center text-white border-2 border-[#1A2744] shadow-[0_3px_0_0_#1A2744]">
-            <span className="font-pixel text-base">A</span>
+      <header className="max-w-7xl mx-auto px-4 sm:px-6 py-4 sm:py-6 flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2 shrink-0">
+          <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#8B7FD9] flex items-center justify-center text-white border-2 border-[#1A2744] shadow-[0_3px_0_0_#1A2744]">
+            <span className="font-pixel text-sm sm:text-base">A</span>
           </div>
-          <span className="font-pixel text-base sm:text-lg text-[#1A2744] tracking-wider">
+          <span className="font-pixel text-xs sm:text-lg text-[#1A2744] tracking-wide sm:tracking-wider">
             AlgoQuest
           </span>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
           <Link href="/login">
-            <PixelButton variant="outline" size="sm">
+            <PixelButton variant="outline" size="sm" className="text-[8px] sm:text-[10px] px-2.5 sm:px-3.5 py-1.5 whitespace-nowrap">
               LOG IN
             </PixelButton>
           </Link>
           <Link href="/signup">
-            <PixelButton variant="mint" size="sm">
+            <PixelButton variant="mint" size="sm" className="text-[8px] sm:text-[10px] px-2.5 sm:px-3.5 py-1.5 whitespace-nowrap">
               GET STARTED
             </PixelButton>
           </Link>
@@ -82,7 +82,7 @@ export default function LandingPage() {
         </div>
 
         {/* 16-Bit Floating Island Hero Showcase Banner */}
-        <div className="w-full max-w-4xl rounded-2xl border-4 border-[#3b4261] overflow-hidden shadow-[0_20px_40px_rgba(0,0,0,0.5),0_0_20px_rgba(80,120,255,0.25)] mb-14 relative aspect-[16/9] group">
+        <div className="w-full max-w-4xl rounded-2xl border-4 border-[#3b4261] overflow-hidden shadow-[0_20px_40px_rgba(0,0,0,0.5),0_0_20px_rgba(80,120,255,0.25)] mb-14 relative aspect-[4/3] sm:aspect-[16/9] group">
           <Image
             src="/images/hero-banner.png"
             alt="AlgoQuest Floating Isles"
@@ -91,17 +91,17 @@ export default function LandingPage() {
             className="object-cover group-hover:scale-105 transition-transform duration-700"
             style={{ imageRendering: 'pixelated' }}
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent flex items-end justify-between p-6">
+          <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent flex flex-col sm:flex-row sm:items-end justify-end sm:justify-between gap-3 p-4 sm:p-6">
             <div className="text-left">
-              <span className="font-pixel text-[9px] text-[#FFD54F] bg-[#1A2744]/90 px-2.5 py-1 rounded border border-[#FFD54F] mb-1 inline-block">
+              <span className="font-pixel text-[8px] sm:text-[9px] text-[#FFD54F] bg-[#1A2744]/90 px-2.5 py-1 rounded border border-[#FFD54F] mb-1.5 inline-block">
                 WORLD EXPEDITION CURRICULUM
               </span>
-              <h3 className="font-pixel text-xs sm:text-sm text-white drop-shadow-[2px_2px_0_#000]">
-                Explore 6 Biomes & 48 Algorithmic Sublevels
+              <h3 className="font-pixel text-[11px] sm:text-sm text-white drop-shadow-[2px_2px_0_#000] leading-relaxed">
+                Explore 6 Biomes &amp; 48 Algorithmic Sublevels
               </h3>
             </div>
-            <Link href="/signup">
-              <PixelButton variant="gold" size="sm">
+            <Link href="/signup" className="self-start sm:self-end shrink-0">
+              <PixelButton variant="gold" size="sm" className="whitespace-nowrap">
                 JOIN EXPEDITION ⚔️
               </PixelButton>
             </Link>
@@ -124,8 +124,8 @@ export default function LandingPage() {
             <div className="w-10 h-10 rounded-xl bg-[#7FFFD4] flex items-center justify-center text-[#1A2744] border-2 border-[#1A2744] mb-3">
               <Terminal size={20} />
             </div>
-            <h3 className="font-pixel text-xs text-[#1A2744] mb-2 uppercase">Monaco + Judge0</h3>
-            <p className="font-body text-xs text-[#1A2744]/70 leading-relaxed">
+            <h3 className="font-pixel text-xs text-white mb-2 uppercase">Monaco + Judge0</h3>
+            <p className="font-body text-xs text-slate-200 leading-relaxed">
               Write solutions in C, C++, Java, or Python with real-time test bench compilation.
             </p>
           </PixelCard>

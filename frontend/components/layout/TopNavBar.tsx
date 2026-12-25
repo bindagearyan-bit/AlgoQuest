@@ -60,10 +60,10 @@ export const TopNavBar: React.FC = () => {
         </nav>
 
         {/* Live Widgets & Profile */}
-        <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+        <div className="flex items-center gap-1 sm:gap-2.5 shrink-0">
           {/* 🔥 Streak */}
           <div
-            className="flex items-center gap-1 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full bg-white/85 border-2 border-[#1B2A4A] shadow-[2px_2px_0_#1B2A4A]"
+            className="hidden min-[400px]:flex items-center gap-1 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full bg-white/85 border-2 border-[#1B2A4A] shadow-[2px_2px_0_#1B2A4A]"
             title="Daily Quest Streak"
           >
             <Flame className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-orange-500 fill-orange-500" />
@@ -72,7 +72,7 @@ export const TopNavBar: React.FC = () => {
 
           {/* ❤️ Compact Heart counter on small screens */}
           <div
-            className="flex sm:hidden items-center gap-1 px-2 py-0.5 rounded-full bg-white/85 border-2 border-[#1B2A4A] shadow-[2px_2px_0_#1B2A4A]"
+            className="flex sm:hidden items-center gap-1 px-1.5 py-0.5 rounded-full bg-white/85 border-2 border-[#1B2A4A] shadow-[2px_2px_0_#1B2A4A]"
             title="Hero Vitality Hearts"
           >
             <Heart className="w-3.5 h-3.5 text-rose-500 fill-rose-500" />
@@ -99,13 +99,13 @@ export const TopNavBar: React.FC = () => {
 
           {/* ⚡ XP (Gold Odometer) */}
           <div
-            className="flex items-center gap-1 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full bg-[#FFF9E6] border-2 border-[#FFB300] shadow-[2px_2px_0_#FFB300]"
+            className="flex items-center gap-1 px-1.5 py-0.5 sm:px-2.5 sm:py-1 rounded-full bg-[#FFF9E6] border-2 border-[#FFB300] shadow-[2px_2px_0_#FFB300]"
             title="Total Gold XP"
           >
             <Zap className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#FFB300] fill-[#FFD54F]" />
             <span className="font-pixel text-[9px] sm:text-[10px] text-[#3E2723]">
               {xp}
-              <span className="hidden xs:inline sm:inline"> XP</span>
+              <span className="hidden sm:inline"> XP</span>
             </span>
           </div>
 

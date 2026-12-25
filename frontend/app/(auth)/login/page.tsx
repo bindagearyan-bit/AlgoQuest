@@ -225,14 +225,14 @@ export default function LoginPage() {
                       type="button"
                       onClick={() => setSelectedTier('BEGINNER')}
                       aria-pressed={selectedTier === 'BEGINNER'}
-                      className={`flex flex-col items-center justify-center py-2.5 px-1.5 border-2 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFD666] ${
+                      className={`min-w-0 flex flex-col items-center justify-center py-2.5 px-1 sm:px-1.5 border-2 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFD666] ${
                         selectedTier === 'BEGINNER'
                           ? 'bg-[#203D3C] border-[#78C48A] shadow-[0_3px_0_#100E22] text-white'
                           : 'bg-[#14102B] border-[#3C3163] text-[#B8AED4] hover:border-[#6B5B9E]'
                       }`}
                     >
-                      <Shield size={15} className="text-[#78C48A] mb-1" />
-                      <span className="font-pixel text-[7px] sm:text-[8px]">BEGINNER</span>
+                      <Shield size={15} className="text-[#78C48A] mb-1 shrink-0" />
+                      <span className="font-pixel text-[6.5px] sm:text-[8px] leading-tight text-center break-words max-w-full">BEGINNER</span>
                       <span className="font-body text-[10px] opacity-80 mt-0.5">Tier 1</span>
                     </button>
 
@@ -240,14 +240,14 @@ export default function LoginPage() {
                       type="button"
                       onClick={() => setSelectedTier('INTERMEDIATE')}
                       aria-pressed={selectedTier === 'INTERMEDIATE'}
-                      className={`flex flex-col items-center justify-center py-2.5 px-1.5 border-2 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFD666] ${
+                      className={`min-w-0 flex flex-col items-center justify-center py-2.5 px-1 sm:px-1.5 border-2 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFD666] ${
                         selectedTier === 'INTERMEDIATE'
                           ? 'bg-[#3D311E] border-[#FFD666] shadow-[0_3px_0_#100E22] text-white'
                           : 'bg-[#14102B] border-[#3C3163] text-[#B8AED4] hover:border-[#6B5B9E]'
                       }`}
                     >
-                      <Compass size={15} className="text-[#FFD666] mb-1" />
-                      <span className="font-pixel text-[7px] sm:text-[8px]">INTERMEDIATE</span>
+                      <Compass size={15} className="text-[#FFD666] mb-1 shrink-0" />
+                      <span className="font-pixel text-[5.5px] sm:text-[8px] leading-tight text-center whitespace-nowrap">INTERMEDIATE</span>
                       <span className="font-body text-[10px] opacity-80 mt-0.5">Tier 2</span>
                     </button>
 
@@ -255,14 +255,14 @@ export default function LoginPage() {
                       type="button"
                       onClick={() => setSelectedTier('ADVANCED')}
                       aria-pressed={selectedTier === 'ADVANCED'}
-                      className={`flex flex-col items-center justify-center py-2.5 px-1.5 border-2 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFD666] ${
+                      className={`min-w-0 flex flex-col items-center justify-center py-2.5 px-1 sm:px-1.5 border-2 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFD666] ${
                         selectedTier === 'ADVANCED'
                           ? 'bg-[#3E1C2E] border-[#E35664] shadow-[0_3px_0_#100E22] text-white'
                           : 'bg-[#14102B] border-[#3C3163] text-[#B8AED4] hover:border-[#6B5B9E]'
                       }`}
                     >
-                      <Flame size={15} className="text-[#E35664] mb-1" />
-                      <span className="font-pixel text-[7px] sm:text-[8px]">ADVANCED</span>
+                      <Flame size={15} className="text-[#E35664] mb-1 shrink-0" />
+                      <span className="font-pixel text-[6.5px] sm:text-[8px] leading-tight text-center break-words max-w-full">ADVANCED</span>
                       <span className="font-body text-[10px] opacity-80 mt-0.5">Tier 3</span>
                     </button>
                   </div>

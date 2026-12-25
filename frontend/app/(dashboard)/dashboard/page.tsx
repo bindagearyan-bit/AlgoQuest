@@ -8,6 +8,7 @@ import { useUser } from '@/lib/hooks/useUser';
 import { PixelCard } from '@/components/ui/PixelCard';
 import { PixelButton } from '@/components/ui/PixelButton';
 import { PixelProgressBar } from '@/components/ui/PixelProgressBar';
+import { Progress } from '@/components/ui/8bit/progress';
 import { Swords, Flame, Trophy, Play, CheckCircle2, Compass, MapPin, Sparkles, Gamepad2 } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { arcadeApi } from '@/lib/api/arcade';
@@ -138,20 +139,20 @@ export default function MainDashboardPage() {
               ].map((biome, idx) => (
                 <div
                   key={idx}
-                  className={`p-3 rounded-xl border-2 flex items-center justify-between ${
+                  className={`p-3 rounded-xl border-2 flex items-center justify-between gap-2 min-w-0 ${
                     biome.active
                       ? 'bg-emerald-50/70 border-[#4CAF50] shadow-sm'
                       : 'bg-slate-50 border-slate-200 opacity-60'
                   }`}
                 >
-                  <div className="flex items-center gap-2.5">
-                    <span className="text-xl">{biome.icon}</span>
-                    <div>
-                      <h4 className="font-pixel text-[10px] text-[#1A2744]">{biome.name}</h4>
-                      <span className="font-body text-[10px] text-slate-500">{biome.tag}</span>
+                  <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                    <span className="text-xl shrink-0">{biome.icon}</span>
+                    <div className="min-w-0 flex-1">
+                      <h4 className="font-pixel text-[10px] text-[#1A2744] truncate">{biome.name}</h4>
+                      <span className="font-body text-[10px] text-slate-500 block truncate">{biome.tag}</span>
                     </div>
                   </div>
-                  <span className={`font-pixel text-[8px] px-2 py-0.5 rounded ${biome.active ? 'bg-[#7FFFD4] text-[#1A2744]' : 'bg-slate-200 text-slate-500'}`}>
+                  <span className={`font-pixel text-[8px] px-2 py-0.5 rounded shrink-0 ${biome.active ? 'bg-[#7FFFD4] text-[#1A2744]' : 'bg-slate-200 text-slate-500'}`}>
                     {biome.active ? 'ACTIVE' : 'LOCKED'}
                   </span>
                 </div>
@@ -170,27 +171,31 @@ export default function MainDashboardPage() {
 
             <div className="space-y-4">
               <div>
-                <div className="flex justify-between text-xs font-pixel mb-1 text-[#1A2744]">
+                <div className="flex justify-between text-xs font-pixel mb-2 text-[#1A2744]">
                   <span>50 XP HARVEST</span>
                   <span>{Math.min(50, user?.xp || 0)} / 50</span>
                 </div>
-                <div className="w-full h-3.5 bg-slate-200 rounded-full overflow-hidden border border-[#1A2744]/20">
-                  <div
-                    className="h-full bg-[#7FFFD4]"
-                    style={{ width: `${Math.min(100, ((user?.xp || 0) / 50) * 100)}%` }}
+                <div className="px-1">
+                  <Progress
+                    value={Math.min(100, ((user?.xp || 0) / 50) * 100)}
+                    variant="retro"
+                    className="h-3.5 bg-slate-200"
+                    progressBg="bg-[#2E7D32]"
                   />
                 </div>
               </div>
 
               <div>
-                <div className="flex justify-between text-xs font-pixel mb-1 text-[#1A2744]">
+                <div className="flex justify-between text-xs font-pixel mb-2 text-[#1A2744]">
                   <span>COMPLETE 1 STAGE</span>
                   <span>{currentStage > 1 ? '1 / 1' : '0 / 1'}</span>
                 </div>
-                <div className="w-full h-3.5 bg-slate-200 rounded-full overflow-hidden border border-[#1A2744]/20">
-                  <div
-                    className="h-full bg-[#FFD54F]"
-                    style={{ width: currentStage > 1 ? '100%' : '0%' }}
+                <div className="px-1">
+                  <Progress
+                    value={currentStage > 1 ? 100 : 0}
+                    variant="retro"
+                    className="h-3.5 bg-slate-200"
+                    progressBg="bg-[#FFB300]"
                   />
                 </div>
               </div>

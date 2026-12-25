@@ -1,9 +1,12 @@
 'use client';
 
 import React from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { PixelButton } from './PixelButton';
-import { X } from 'lucide-react';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/8bit/dialog';
 
 interface PixelModalProps {
   isOpen: boolean;
@@ -19,34 +22,15 @@ export const PixelModal: React.FC<PixelModalProps> = ({
   children,
 }) => {
   return (
-    <AnimatePresence>
-      {isOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-          <motion.div
-            initial={{ scale: 0.9, opacity: 0, y: 20 }}
-            animate={{ scale: 1, opacity: 1, y: 0 }}
-            exit={{ scale: 0.9, opacity: 0, y: 20 }}
-            className="relative w-full max-w-lg bg-white rounded-2xl border-4 border-[#1A2744] shadow-[0_12px_0_0_#1A2744] overflow-hidden"
-          >
-            {/* Header */}
-            <div className="flex items-center justify-between px-6 py-4 bg-[#EAF4FC] border-b-2 border-[#1A2744]">
-              <h3 className="font-pixel text-xs text-[#1A2744] tracking-wider uppercase">
-                {title}
-              </h3>
-              <button
-                onClick={onClose}
-                className="p-1 rounded-md text-[#1A2744] hover:bg-slate-200 transition-colors"
-              >
-                <X size={18} />
-              </button>
-            </div>
-
-            {/* Content */}
-            <div className="p-6">{children}</div>
-          </motion.div>
-        </div>
-      )}
-    </AnimatePresence>
+    <Dialog open={isOpen} onOpenChange={(open) => { if (!open) onClose(); }}>
+      <DialogContent className="w-[calc(100%-2rem)] max-w-lg bg-white p-0 overflow-x-hidden">
+        <DialogHeader className="px-5 py-4 bg-[#EAF4FC] border-b-4 border-[#1B2A4A] text-left">
+          <DialogTitle className="font-pixel text-xs text-[#1A2744] tracking-wider uppercase pr-8 leading-relaxed">
+            {title}
+          </DialogTitle>
+        </DialogHeader>
+        <div className="p-5 sm:p-6">{children}</div>
+      </DialogContent>
+    </Dialog>
   );
 };
-
