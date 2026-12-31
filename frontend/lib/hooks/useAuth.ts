@@ -4,7 +4,9 @@ import Cookies from 'js-cookie';
 
 export function useAuth(requireAuth = true) {
   const router = useRouter();
-  const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? Boolean(Cookies.get('access_token')) : true
+  );
 
   useEffect(() => {
     const token = Cookies.get('access_token');
@@ -16,6 +18,8 @@ export function useAuth(requireAuth = true) {
     }
   }, [requireAuth, router]);
 
-  return { isAuthenticated, token: Cookies.get('access_token') };
+  return {
+    isAuthenticated,
+    token: typeof window !== 'undefined' ? Cookies.get('access_token') : undefined,
+  };
 }
-

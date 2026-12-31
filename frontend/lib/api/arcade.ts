@@ -62,8 +62,8 @@ export interface EscapeRunResult {
 
 export const arcadeApi = {
   // Get Today's Dungeon & Status
-  async getTodayDungeon() {
-    const res = await api.get('/arcade/escape-room/today');
+  async getTodayDungeon(signal?: AbortSignal) {
+    const res = await api.get('/arcade/escape-room/today', { signal });
     return res.data?.data;
   },
 
@@ -80,19 +80,19 @@ export const arcadeApi = {
   },
 
   // Get Daily Leaderboard
-  async getDailyLeaderboard(date?: string, flawlessOnly = false, limit = 100) {
+  async getDailyLeaderboard(date?: string, flawlessOnly = false, limit = 100, signal?: AbortSignal) {
     const params = new URLSearchParams();
     if (date) params.append('date', date);
     if (flawlessOnly) params.append('flawless', 'true');
     params.append('limit', limit.toString());
 
-    const res = await api.get(`/arcade/escape-room/leaderboard?${params.toString()}`);
+    const res = await api.get(`/arcade/escape-room/leaderboard?${params.toString()}`, { signal });
     return res.data?.data;
   },
 
   // Get User Streak & Milestones
-  async getUserStreakInfo() {
-    const res = await api.get('/arcade/escape-room/streak');
+  async getUserStreakInfo(signal?: AbortSignal) {
+    const res = await api.get('/arcade/escape-room/streak', { signal });
     return res.data?.data;
   },
 

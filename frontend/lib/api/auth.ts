@@ -1,5 +1,25 @@
-import api from './axios';
+import api, { clearApiCache } from './axios';
 import Cookies from 'js-cookie';
+
+const USER_META_KEY = 'algoquest_user_meta';
+let inFlightMe: Promise<any> | null = null;
+
+export function getCachedUserMeta() {
+  if (typeof window === 'undefined') return null;
+  try {
+    const raw = localStorage.getItem(USER_META_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
+export function setCachedUserMeta(user: any) {
+  if (typeof window === 'undefined' || !user) return;
+  try {
+    localStorage.setItem(USER_META_KEY, JSON.stringify(user));
+  } catch {}
+}
 
 export const authApi = {
   signup: async (data: { email: string; username: string; password: string; selectedLevel?: string }) => {
@@ -7,6 +27,9 @@ export const authApi = {
     if (res.data?.data?.accessToken) {
       Cookies.set('access_token', res.data.data.accessToken, { expires: 1 });
       Cookies.set('refresh_token', res.data.data.refreshToken, { expires: 7 });
+    }
+    if (res.data?.data?.user) {
+      setCachedUserMeta(res.data.data.user);
     }
     return res.data;
   },
@@ -17,12 +40,21 @@ export const authApi = {
       Cookies.set('access_token', res.data.data.accessToken, { expires: 1 });
       Cookies.set('refresh_token', res.data.data.refreshToken, { expires: 7 });
     }
+    if (res.data?.data?.user) {
+      setCachedUserMeta(res.data.data.user);
+    }
     return res.data;
   },
 
   logout: async () => {
     Cookies.remove('access_token');
     Cookies.remove('refresh_token');
+    clearApiCache();
+    if (typeof window !== 'undefined') {
+      try {
+        localStorage.removeItem(USER_META_KEY);
+      } catch {}
+    }
     try {
       await api.post('/auth/logout');
     } catch {}
@@ -32,8 +64,17 @@ export const authApi = {
   },
 
   getMe: async () => {
-    const res = await api.get('/auth/me');
-    return res.data?.data;
+    if (inFlightMe) return inFlightMe;
+    inFlightMe = api
+      .get('/auth/me')
+      .then((res) => {
+        const me = res.data?.data;
+        if (me) setCachedUserMeta(me);
+        return me;
+      })
+      .finally(() => {
+        inFlightMe = null;
+      });
+    return inFlightMe;
   },
 };
-

@@ -1,5 +1,11 @@
+import React, { Suspense } from 'react';
 import { Metadata } from 'next';
-import { EscapeRoomGame } from '@/components/games/escape-room/EscapeRoomGame';
+
+const EscapeRoomGame = React.lazy(() =>
+  import('@/components/games/escape-room/EscapeRoomGame').then((mod) => ({
+    default: mod.EscapeRoomGame,
+  }))
+);
 
 export const metadata: Metadata = {
   title: 'Daily Algorithm Escape Room | AlgoQuest Arcade',
@@ -9,8 +15,15 @@ export const metadata: Metadata = {
 export default function EscapeRoomPage() {
   return (
     <main className="w-full">
-      <EscapeRoomGame />
+      <Suspense
+        fallback={
+          <div className="min-h-[60vh] flex items-center justify-center font-pixel text-xs text-white">
+            LOADING DUNGEON...
+          </div>
+        }
+      >
+        <EscapeRoomGame />
+      </Suspense>
     </main>
   );
 }
-

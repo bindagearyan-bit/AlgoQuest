@@ -26,10 +26,11 @@ export default function ArcadeHubPage() {
   const [loading, setLoading] = useState<boolean>(true);
 
   useEffect(() => {
+    const controller = new AbortController();
     Promise.all([
-      arcadeApi.getUserStreakInfo(),
-      arcadeApi.getTodayDungeon(),
-      arcadeApi.getDailyLeaderboard(undefined, false, 3),
+      arcadeApi.getUserStreakInfo(controller.signal),
+      arcadeApi.getTodayDungeon(controller.signal),
+      arcadeApi.getDailyLeaderboard(undefined, false, 3, controller.signal),
     ])
       .then(([streakRes, todayRes, lbRes]) => {
         if (streakRes) setStreakInfo(streakRes);
@@ -37,7 +38,11 @@ export default function ArcadeHubPage() {
         if (lbRes) setLeaderboard(lbRes);
       })
       .catch(() => {})
-      .finally(() => setLoading(false));
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false);
+      });
+
+    return () => controller.abort();
   }, []);
 
   const formatCountdown = (secs: number) => {
