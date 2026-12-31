@@ -6,6 +6,8 @@ import { useQuery } from '@tanstack/react-query';
 import { gamificationApi } from '@/lib/api/gamification';
 import { useUser } from '@/lib/hooks/useUser';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/8bit/tabs';
+import { Avatar, AvatarFallback } from '@/components/ui/8bit/avatar';
+import { Skeleton } from '@/components/ui/8bit/skeleton';
 import { Flame, Zap, Crown } from 'lucide-react';
 
 export default function LeaderboardPage() {
@@ -98,8 +100,20 @@ export default function LeaderboardPage() {
         </div>
 
         {isLoading ? (
-          <div className="py-12 text-center font-pixel text-xs text-[#1A2744]">
-            RETRIEVING GUILD NOTICE BOARD...
+          <div className="p-4 sm:p-6 space-y-4">
+            {Array.from({ length: 4 }).map((_, i) => (
+              <div key={i} className="flex items-center justify-between gap-4">
+                <div className="flex items-center gap-3 flex-1">
+                  <Skeleton className="w-8 h-6" />
+                  <Skeleton className="w-10 h-10" />
+                  <div className="space-y-2 flex-1 max-w-[200px]">
+                    <Skeleton className="h-4 w-32" />
+                    <Skeleton className="h-3 w-20" />
+                  </div>
+                </div>
+                <Skeleton className="h-7 w-20" />
+              </div>
+            ))}
           </div>
         ) : rows.length === 0 ? (
           <div className="py-12 px-6 text-center space-y-2">
@@ -142,9 +156,11 @@ export default function LeaderboardPage() {
                     </div>
 
                     {/* Character Avatar */}
-                    <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#4CAF50] flex items-center justify-center text-white font-pixel text-[10px] sm:text-xs border-2 border-[#1B2A4A] shadow-[2px_2px_0_#1B2A4A] shrink-0">
-                      {(user.username || 'AQ').slice(0, 2).toUpperCase()}
-                    </div>
+                    <Avatar variant="retro" className="w-9 h-9 sm:w-10 sm:h-10 shrink-0">
+                      <AvatarFallback className="bg-[#4CAF50] text-white font-pixel text-[10px] sm:text-xs border-2 border-[#1B2A4A]">
+                        {(user.username || 'AQ').slice(0, 2).toUpperCase()}
+                      </AvatarFallback>
+                    </Avatar>
 
                     {/* Name & Real Tier Badge */}
                     <div className="min-w-0 flex-1">

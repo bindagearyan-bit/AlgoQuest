@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import './globals.css';
 import { QueryProvider } from '@/components/providers/QueryProvider';
+import { Toaster } from 'sonner';
 import { Analytics } from '@vercel/analytics/react';
 
 export const viewport: Viewport = {
@@ -33,6 +34,7 @@ export default function RootLayout({
       <body className="antialiased min-h-screen">
         <QueryProvider>
           {children}
+          <Toaster position="bottom-right" />
         </QueryProvider>
         <Analytics />
       </body>

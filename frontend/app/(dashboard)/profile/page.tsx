@@ -10,6 +10,7 @@ import { PixelModal } from '@/components/ui/PixelModal';
 import { PixelInput } from '@/components/ui/PixelInput';
 import { PixelBadge } from '@/components/ui/PixelBadge';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/8bit/tabs';
+import { toast } from '@/components/ui/8bit/toast';
 import { PIXEL_BADGE_CATALOG, getPixelBadgeBySublevelId } from '@/lib/data/pixelBadgeCatalog';
 import {
   Flame,
@@ -77,6 +78,7 @@ export default function ProfilePage() {
     try {
       await userApi.updateProfile({ username: newUsername });
       refetchUser();
+      toast('Hero alias updated!');
       setIsEditOpen(false);
     } catch {}
     setIsSaving(false);
@@ -107,6 +109,7 @@ export default function ProfilePage() {
     if (navigator?.clipboard) {
       navigator.clipboard.writeText(text);
       setCopied(true);
+      toast('Certificate verification link copied!');
       setTimeout(() => setCopied(false), 2500);
     }
   };

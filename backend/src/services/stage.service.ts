@@ -2,6 +2,7 @@ import prisma from '../config/prisma';
 import { memoryUsers, memoryProgress, memoryBadges, memoryUserBadges, saveStateToDisk } from './auth.service';
 import { getSublevelById, getAllSublevels, SublevelType } from '../data/curriculumCatalog';
 import { getPixelBadgeBySublevelId } from '../data/pixelBadgeCatalog';
+import { computeUpdatedStreak } from '../utils/streak';
 
 /**
  * Standard experience point reward matrix for each syllabus stage activity.
@@ -239,11 +240,19 @@ export class StageService {
           });
         }
 
+        const { streakDays, lastStudyDate } = computeUpdatedStreak(
+          user.streakDays ?? user.streakCount,
+          user.lastStudyDate
+        );
+
         const updatedUser = await prisma.user.update({
           where: { id: userId },
           data: {
             xp: effectiveXpToAdd > 0 ? { increment: effectiveXpToAdd } : undefined,
-            streakCount: Math.max(1, user.streakCount),
+            streakCount: streakDays,
+            streakDays,
+            lastStudyDate,
+            longestStreak: Math.max(user.longestStreak || 0, streakDays),
             lastActiveDate: new Date(),
           },
         });
@@ -302,8 +311,15 @@ export class StageService {
       gems: 100,
       selectedLevel: 'BEGINNER',
     };
+    const memStreak = computeUpdatedStreak(
+      memUser.streakDays ?? memUser.streakCount,
+      memUser.lastStudyDate
+    );
     memUser.xp = (memUser.xp || 0) + totalXpToAdd;
-    memUser.streakCount = Math.max(1, memUser.streakCount || 1);
+    memUser.streakCount = memStreak.streakDays;
+    memUser.streakDays = memStreak.streakDays;
+    memUser.lastStudyDate = memStreak.lastStudyDate;
+    memUser.longestStreak = Math.max(memUser.longestStreak || 0, memStreak.streakDays);
 
     const userTier = (memUser.selectedLevel || 'BEGINNER') as 'BEGINNER' | 'INTERMEDIATE' | 'ADVANCED';
     const allTierSublevels = getAllSublevels().filter((s) => s.tier === userTier);

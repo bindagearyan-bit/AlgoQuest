@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -9,6 +9,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { authApi } from '@/lib/api/auth';
 import { PixelButton } from '@/components/ui/PixelButton';
+import { Checkbox } from '@/components/ui/8bit/checkbox';
 import { Shield, Compass, Flame, AlertCircle, Sparkles } from 'lucide-react';
 
 const loginSchema = z.object({
@@ -23,19 +24,35 @@ export default function LoginPage() {
   const [serverError, setServerError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [selectedTier, setSelectedTier] = useState<'BEGINNER' | 'INTERMEDIATE' | 'ADVANCED'>('BEGINNER');
+  const [rememberEmail, setRememberEmail] = useState(true);
 
   const {
     register,
     handleSubmit,
+    setValue,
     formState: { errors },
   } = useForm<LoginFormData>({
     resolver: zodResolver(loginSchema),
   });
 
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem('algoquest_saved_email');
+      if (saved) setValue('email', saved);
+    } catch {}
+  }, [setValue]);
+
   const onSubmit = async (data: LoginFormData) => {
     setIsLoading(true);
     setServerError(null);
     try {
+      try {
+        if (rememberEmail) {
+          localStorage.setItem('algoquest_saved_email', data.email.trim());
+        } else {
+          localStorage.removeItem('algoquest_saved_email');
+        }
+      } catch {}
       await authApi.login({
         email: data.email,
         password: data.password,
@@ -213,6 +230,22 @@ export default function LoginPage() {
                   {errors.password?.message && (
                     <p className="mt-1 font-pixel text-[9px] text-[#FF8A94]">{errors.password.message}</p>
                   )}
+                </div>
+
+                {/* Remember Email Checkbox */}
+                <div className="flex items-center gap-3 pt-1">
+                  <Checkbox
+                    id="remember-email"
+                    checked={rememberEmail}
+                    onCheckedChange={(checked) => setRememberEmail(Boolean(checked))}
+                    className="bg-[#F7EEDB]"
+                  />
+                  <label
+                    htmlFor="remember-email"
+                    className="font-body text-xs sm:text-sm text-[#E6DCF5] cursor-pointer select-none"
+                  >
+                    Remember my email on this device
+                  </label>
                 </div>
 
                 {/* 3 Expedition Tiers */}

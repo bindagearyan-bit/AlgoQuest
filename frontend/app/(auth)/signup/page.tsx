@@ -74,7 +74,7 @@ export default function SignupPage() {
               <div className="w-9 h-9 rounded-xl bg-[#8B7FD9] flex items-center justify-center text-white border-2 border-[#1A2744]">
                 <span className="font-pixel text-base">A</span>
               </div>
-              <span className="font-pixel text-lg text-[#1A2744] tracking-wider">
+              <span className="font-pixel text-lg text-[#FFF8E6] tracking-wider drop-shadow-[2px_2px_0_#0D1028]">
                 AlgoQuest
               </span>
             </Link>

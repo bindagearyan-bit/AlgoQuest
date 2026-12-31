@@ -1,6 +1,7 @@
 import prisma from '../config/prisma';
 import redis from '../config/redis';
 import { memoryUsers, saveStateToDisk } from './auth.service';
+import { getEffectiveStreakDays } from '../utils/streak';
 
 export class GamificationService {
   private async safeDb<T = any>(op: () => Promise<T>): Promise<T> {
@@ -148,6 +149,8 @@ export class GamificationService {
             avatar: true,
             xp: true,
             streakCount: true,
+            streakDays: true,
+            lastStudyDate: true,
             currentLeague: true,
             selectedLevel: true,
           },
@@ -158,6 +161,7 @@ export class GamificationService {
       return (users || []).map((u: any, index: number) => ({
         rank: index + 1,
         ...u,
+        streakCount: getEffectiveStreakDays(u.streakDays ?? u.streakCount, u.lastStudyDate),
       }));
     } catch {
       // Only if database is unreachable: return real in-memory session users in this league (never preseeded bots)
@@ -171,7 +175,7 @@ export class GamificationService {
           username: u.username,
           avatar: u.avatar,
           xp: u.xp ?? 0,
-          streakCount: u.streakCount ?? 0,
+          streakCount: getEffectiveStreakDays(u.streakDays ?? u.streakCount, u.lastStudyDate),
           currentLeague: u.currentLeague || 'BRONZE',
           selectedLevel: u.selectedLevel || 'BEGINNER',
         }));

@@ -7,6 +7,7 @@ import { useUserStore } from '@/lib/store/userStore';
 import { useUser } from '@/lib/hooks/useUser';
 import { authApi } from '@/lib/api/auth';
 import { Flame, Heart, Zap, Gem, LogOut, Menu, X } from 'lucide-react';
+import { Avatar, AvatarFallback } from '@/components/ui/8bit/avatar';
 import { cn } from '@/lib/utils/cn';
 
 export const TopNavBar: React.FC = () => {
@@ -124,9 +125,11 @@ export const TopNavBar: React.FC = () => {
             className="flex items-center p-0.5 rounded-full hover:scale-105 transition-transform"
             title="Hero Profile"
           >
-            <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#4CAF50] flex items-center justify-center text-white border-2 border-[#1B2A4A] shadow-[2px_2px_0_#1B2A4A] font-pixel text-[9px] sm:text-[10px]">
-              {user?.username ? user.username.slice(0, 2).toUpperCase() : 'AQ'}
-            </div>
+            <Avatar variant="retro" className="w-8 h-8">
+              <AvatarFallback className="bg-[#4CAF50] text-white font-pixel text-[9px] sm:text-[10px] border-2 border-[#1B2A4A]">
+                {user?.username ? user.username.slice(0, 2).toUpperCase() : 'AQ'}
+              </AvatarFallback>
+            </Avatar>
           </Link>
 
           {/* Desktop Logout */}

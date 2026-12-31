@@ -1,5 +1,6 @@
 import prisma from '../config/prisma';
 import { memoryUsers, memoryProgress } from './auth.service';
+import { getEffectiveStreakDays } from '../utils/streak';
 
 export class UserService {
   async getProfile(userId: string) {
@@ -20,7 +21,12 @@ export class UserService {
 
       if (user) {
         const { passwordHash, ...safeUser } = user;
-        return safeUser;
+        const effectiveStreak = getEffectiveStreakDays(user.streakDays ?? user.streakCount, user.lastStudyDate);
+        return {
+          ...safeUser,
+          streakCount: effectiveStreak,
+          streakDays: effectiveStreak,
+        };
       }
     } catch {
       // Memory fallback
@@ -156,7 +162,8 @@ export class UserService {
           hearts: user.hearts,
           maxHearts: user.maxHearts,
           gems: user.gems,
-          streakCount: user.streakCount,
+          streakCount: getEffectiveStreakDays(user.streakDays ?? user.streakCount, user.lastStudyDate),
+          streakDays: getEffectiveStreakDays(user.streakDays ?? user.streakCount, user.lastStudyDate),
           longestStreak: user.longestStreak,
           currentLeague: user.currentLeague,
           badgesCount: user.achievements.length,

@@ -62,6 +62,8 @@ model User {
   hearts          Int               @default(5)
   maxHearts       Int               @default(5)
   streakCount     Int               @default(0)
+  streakDays      Int               @default(0) @map("streak_days")
+  lastStudyDate   DateTime?         @db.Date @map("last_study_date")
   longestStreak   Int               @default(0)
   lastActiveDate  DateTime?
   selectedLevel   SkillLevel        @default(BEGINNER)

@@ -5,6 +5,7 @@ import bcrypt from 'bcryptjs';
 import prisma from '../config/prisma';
 import redis from '../config/redis';
 import { signAccessToken, signRefreshToken, verifyRefreshToken } from '../utils/jwt';
+import { getEffectiveStreakDays } from '../utils/streak';
 
 // Resilient memory store when PostgreSQL server is offline locally
 export const memoryUsers = new Map<string, any>();
@@ -90,8 +91,10 @@ const DEFAULT_USER = {
   gems: 100,
   hearts: 5,
   maxHearts: 5,
-  streakCount: 3,
-  longestStreak: 5,
+  streakCount: 0,
+  streakDays: 0,
+  lastStudyDate: null,
+  longestStreak: 0,
   currentLeague: 'BRONZE',
   createdAt: new Date(),
   updatedAt: new Date(),
@@ -308,7 +311,9 @@ export class AuthService {
         xp: user.xp,
         gems: user.gems,
         hearts: user.hearts,
-        streakCount: user.streakCount,
+        streakCount: getEffectiveStreakDays(user.streakDays ?? user.streakCount, user.lastStudyDate),
+        streakDays: getEffectiveStreakDays(user.streakDays ?? user.streakCount, user.lastStudyDate),
+        lastStudyDate: user.lastStudyDate || null,
         selectedLevel: user.selectedLevel,
         currentLeague: user.currentLeague,
         requiresPlacementQuiz: selectedLevel !== 'BEGINNER',
@@ -397,7 +402,9 @@ export class AuthService {
         xp: user.xp,
         gems: user.gems,
         hearts: user.hearts,
-        streakCount: user.streakCount,
+        streakCount: getEffectiveStreakDays(user.streakDays ?? user.streakCount, user.lastStudyDate),
+        streakDays: getEffectiveStreakDays(user.streakDays ?? user.streakCount, user.lastStudyDate),
+        lastStudyDate: user.lastStudyDate || null,
         selectedLevel: user.selectedLevel,
         currentLeague: user.currentLeague,
       },
@@ -467,7 +474,12 @@ export class AuthService {
 
       if (user) {
         const { passwordHash, ...safeUser } = user;
-        return safeUser;
+        const effectiveStreak = getEffectiveStreakDays(user.streakDays ?? user.streakCount, user.lastStudyDate);
+        return {
+          ...safeUser,
+          streakCount: effectiveStreak,
+          streakDays: effectiveStreak,
+        };
       }
     } catch {
       // Memory fallback
@@ -481,8 +493,11 @@ export class AuthService {
     }
 
     const { passwordHash, ...safeMemUser } = memUser;
+    const effectiveStreak = getEffectiveStreakDays(memUser.streakDays ?? memUser.streakCount, memUser.lastStudyDate);
     return {
       ...safeMemUser,
+      streakCount: effectiveStreak,
+      streakDays: effectiveStreak,
       progress: memoryProgress.get(userId) || [],
     };
   }

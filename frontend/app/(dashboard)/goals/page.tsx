@@ -6,6 +6,7 @@ import { gamificationApi } from '@/lib/api/gamification';
 import { useUser } from '@/lib/hooks/useUser';
 import { PixelCard } from '@/components/ui/PixelCard';
 import { Progress } from '@/components/ui/8bit/progress';
+import { Skeleton } from '@/components/ui/8bit/skeleton';
 import { Flame, Trophy, Award, CheckCircle2, Zap } from 'lucide-react';
 
 export default function GoalsPage() {
@@ -71,8 +72,17 @@ export default function GoalsPage() {
         </div>
 
         {isLoading ? (
-          <div className="py-8 text-center font-pixel text-xs text-[#1A2744]">
-            FETCHING GUILD TROPHIES...
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {Array.from({ length: 4 }).map((_, i) => (
+              <PixelCard key={i} variant="white" className="flex items-start gap-4">
+                <Skeleton className="w-12 h-12 shrink-0" />
+                <div className="space-y-2 flex-1">
+                  <Skeleton className="h-4 w-32" />
+                  <Skeleton className="h-3 w-full" />
+                  <Skeleton className="h-3 w-20" />
+                </div>
+              </PixelCard>
+            ))}
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

@@ -8,6 +8,9 @@ import { useUserStore } from '@/lib/store/userStore';
 import { PixelCard } from '@/components/ui/PixelCard';
 import { PixelButton } from '@/components/ui/PixelButton';
 import { Alert, AlertDescription } from '@/components/ui/8bit/alert';
+import { Avatar, AvatarFallback } from '@/components/ui/8bit/avatar';
+import { Skeleton } from '@/components/ui/8bit/skeleton';
+import { toast } from '@/components/ui/8bit/toast';
 import { Users, UserPlus, Share2, LogOut, RefreshCw, Pencil, Check, X } from 'lucide-react';
 
 export default function SquadPage() {
@@ -35,6 +38,7 @@ export default function SquadPage() {
       }
       queryClient.invalidateQueries({ queryKey: ['currentUser'] });
       setJoinCodeInput('');
+      toast(res.message || 'Joined squad!');
       setFeedback({ type: 'success', text: res.message || 'Joined squad!' });
     },
     onError: (err: any) => {
@@ -47,6 +51,7 @@ export default function SquadPage() {
     mutationFn: () => squadApi.leaveSquad(),
     onSuccess: (newSquad) => {
       queryClient.setQueryData(['mySquad'], newSquad);
+      toast('Left squad and created a fresh solo party.');
       setFeedback({ type: 'success', text: 'Left squad and created a fresh solo party.' });
     },
     onError: (err: any) => {
@@ -82,6 +87,7 @@ export default function SquadPage() {
     if (!squad?.inviteCode) return;
     navigator.clipboard?.writeText(squad.inviteCode);
     setCopied(true);
+    toast(`Copied code: ${squad.inviteCode}`);
     setTimeout(() => setCopied(false), 2000);
   };
 
@@ -285,8 +291,19 @@ export default function SquadPage() {
           </div>
 
           {isLoading ? (
-            <div className="py-10 text-center font-pixel text-[10px] text-slate-500">
-              SUMMONING SQUAD ROSTER...
+            <div className="space-y-3 py-2">
+              {Array.from({ length: 3 }).map((_, i) => (
+                <div key={i} className="p-3.5 rounded-xl border border-slate-200 flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-3 flex-1">
+                    <Skeleton className="w-9 h-9" />
+                    <div className="space-y-2 flex-1 max-w-[200px]">
+                      <Skeleton className="h-3.5 w-28" />
+                      <Skeleton className="h-3 w-40" />
+                    </div>
+                  </div>
+                  <Skeleton className="h-4 w-14" />
+                </div>
+              ))}
             </div>
           ) : (
             <div className="space-y-3">
@@ -302,9 +319,11 @@ export default function SquadPage() {
                     }`}
                   >
                     <div className="flex items-center gap-3 min-w-0">
-                      <div className="w-9 h-9 rounded-xl bg-[#8B7FD9] flex items-center justify-center text-white font-pixel text-xs shrink-0">
-                        {member.username.slice(0, 2).toUpperCase()}
-                      </div>
+                      <Avatar variant="retro" className="w-9 h-9 shrink-0">
+                        <AvatarFallback className="bg-[#8B7FD9] text-white font-pixel text-xs">
+                          {member.username.slice(0, 2).toUpperCase()}
+                        </AvatarFallback>
+                      </Avatar>
                       <div className="min-w-0">
                         <h4 className="font-pixel text-[11px] sm:text-xs text-[#1A2744] truncate">
                           {member.username} {isMe ? '(You)' : ''}
