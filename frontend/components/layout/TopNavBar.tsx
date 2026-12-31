@@ -24,6 +24,7 @@ export const TopNavBar: React.FC = () => {
     { label: 'Quests', href: '/goals' },
     { label: 'Tavern', href: '/discussion' },
     { label: 'Arcade', href: '/arcade' },
+    { label: 'Notes', href: '/notes' },
   ];
 
   return (
