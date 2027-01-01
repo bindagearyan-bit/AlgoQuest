@@ -85,7 +85,7 @@ export function generateDailyDungeon(dateStr: string): DailyDungeon {
     roomNumber: 1,
     title: 'Array Indexing Hall',
     topic: '0-Based Indexing',
-    prompt: `Step on Items[${targetIndex}] (${targetItem.icon} ${targetItem.name}) to disarm the door trap!`,
+    prompt: `Which array index holds the ${targetItem.icon} ${targetItem.name}? Tap the right tile to disarm the trap!`,
     visualType: 'ARRAY_TILES',
     visualData: {
       items: r1Shuffled.map((item, idx) => ({ index: idx, name: item.name, icon: item.icon })),
@@ -202,7 +202,7 @@ export function generateDailyDungeon(dateStr: string): DailyDungeon {
     roomNumber: 5,
     title: 'Queue Dungeon Gate',
     topic: 'Queue FIFO (First-In, First-Out)',
-    prompt: `The adventurers queued up in order: [Front: ${queueMembers[0].role}] -> [${queueMembers[1].role}] -> [Rear: ${queueMembers[2].role}]. Who exits the Dungeon Gate FIRST?`,
+    prompt: `Three adventurers entered the tunnel in order: ${queueMembers[0].role}, then ${queueMembers[1].role}, then ${queueMembers[2].role}. Who exits the Queue FIRST?`,
     visualType: 'QUEUE_LINE',
     visualData: {
       queue: queueMembers.map((m, idx) => ({ ...m, position: idx === 0 ? 'Front' : idx === 2 ? 'Rear' : 'Middle' })),
