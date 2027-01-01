@@ -24,8 +24,13 @@ export default function LandingPage() {
       {/* Header Bar */}
       <header className="max-w-7xl mx-auto px-4 sm:px-6 py-4 sm:py-6 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2 shrink-0">
-          <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#8B7FD9] flex items-center justify-center text-white border-2 border-[#1A2744] shadow-[0_3px_0_0_#1A2744]">
-            <span className="font-pixel text-sm sm:text-base">A</span>
+          <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#0B0D1E] flex items-center justify-center overflow-hidden border-2 border-[#FFD24C] shadow-[0_3px_0_0_#1A2744] p-0.5">
+            <img
+              src="/images/algoquest-logo.png"
+              alt="AlgoQuest Logo"
+              className="w-full h-full object-contain"
+              style={{ imageRendering: 'pixelated' }}
+            />
           </div>
           <span className="font-pixel text-xs sm:text-lg text-[#FFF8E6] tracking-wide sm:tracking-wider drop-shadow-[2px_2px_0_#0D1028]">
             AlgoQuest

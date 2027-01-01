@@ -96,8 +96,13 @@ export default function LoginPage() {
             href="/"
             className="pointer-events-auto inline-flex items-center gap-2.5 self-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFD666] rounded-xl"
           >
-            <div className="w-9 h-9 rounded-lg bg-[#8B7FD9] flex items-center justify-center text-white border-2 border-[#100E22] shadow-[0_3px_0_#100E22]">
-              <span className="font-pixel text-sm">A</span>
+            <div className="w-9 h-9 rounded-lg bg-[#0B0D1E] flex items-center justify-center overflow-hidden border-2 border-[#FFD24C] shadow-[0_3px_0_#100E22] p-0.5">
+              <img
+                src="/images/algoquest-logo.png"
+                alt="AlgoQuest Logo"
+                className="w-full h-full object-contain"
+                style={{ imageRendering: 'pixelated' }}
+              />
             </div>
             <span className="font-pixel text-base sm:text-lg text-white tracking-wider drop-shadow-[2px_2px_0_#100E22]">
               ALGOQUEST
@@ -123,8 +128,13 @@ export default function LoginPage() {
             href="/"
             className="inline-flex items-center gap-3 self-start group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFD666] rounded-xl p-1 -ml-1"
           >
-            <div className="w-10 h-10 rounded-lg bg-[#8B7FD9] flex items-center justify-center text-white border-2 border-[#100E22] shadow-[0_3px_0_#100E22] group-hover:scale-105 transition-transform">
-              <span className="font-pixel text-base">A</span>
+            <div className="w-10 h-10 rounded-lg bg-[#0B0D1E] flex items-center justify-center overflow-hidden border-2 border-[#FFD24C] shadow-[0_3px_0_#100E22] group-hover:scale-105 transition-transform p-0.5">
+              <img
+                src="/images/algoquest-logo.png"
+                alt="AlgoQuest Logo"
+                className="w-full h-full object-contain"
+                style={{ imageRendering: 'pixelated' }}
+              />
             </div>
             <span className="font-pixel text-lg xl:text-xl text-[#FFF8E6] tracking-wider drop-shadow-[2px_2px_0_#100E22]">
               ALGOQUEST

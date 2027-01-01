@@ -32,8 +32,13 @@ export const TopNavBar: React.FC = () => {
       <div className="max-w-7xl mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2">
         {/* Logo with 16-bit retro icon */}
         <Link href="/dashboard" className="flex items-center gap-2 group shrink-0">
-          <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#FFD54F] flex items-center justify-center text-[#1B2A4A] border-2 border-[#1B2A4A] shadow-[0_2px_0_#1B2A4A] group-hover:scale-105 transition-transform">
-            <span className="text-sm sm:text-base font-pixel">🏰</span>
+          <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#0B0D1E] flex items-center justify-center overflow-hidden border-2 border-[#FFD24C] shadow-[0_2px_0_#1B2A4A] group-hover:scale-105 transition-transform p-0.5">
+            <img
+              src="/images/algoquest-logo.png"
+              alt="AlgoQuest Logo"
+              className="w-full h-full object-contain"
+              style={{ imageRendering: 'pixelated' }}
+            />
           </div>
           <span className="font-pixel text-[11px] sm:text-base text-[#1B2A4A] tracking-wide group-hover:text-[#2E7D32] transition-colors">
             AlgoQuest
